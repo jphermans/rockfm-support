@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import StationGenerator from '../../components/StationGenerator.astro';
+---
+
+<Base title="Station Generator" description="Create a Rock FM-compatible station without writing JSON." crumbs={[['Home', import.meta.env.BASE_URL + '/'], ['Station Hub', import.meta.env.BASE_URL + '/station-hub/']]}>
+  <h1>Station Generator</h1>
+  <StationGenerator />
+</Base>

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "custom-native-export",
+    "name": "Native Custom Export",
+    "flag": "🇺🇸",
+    "countryCode": "US",
+    "mp3URL": "https://stream.example.com/native.mp3",
+    "aacURL": "https://stream.example.com/native.aac",
+    "accentHex": "#62C89B"
+  }
+]

@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Station Hub" description="Client-side tools to create, validate and share Rock FM radio stations." crumbs={[['Home', import.meta.env.BASE_URL + '/']]}>
+  <h1>⚡ Station Hub</h1>
+  <p style="color:var(--text-2)">
+    All tools run entirely in your browser — no account, no uploads, no backend.
+    Draft collections live in your browser's local storage until you export them.
+  </p>
+  <div class="grid two">
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/generator/'}>Station Generator</a></h3>
+      <p>Create one station through a form: identity, streams, metadata, accent color. Live JSON, live validation, stable identifiers.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/collection-builder/'}>Collection Builder</a></h3>
+      <p>Manage many stations: reorder, filter, duplicate, merge imports, export a validated collection file.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/discovery/'}>Radio Discovery</a></h3>
+      <p>Find stations in the public Radio Browser database and add them to your collection.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/json-editor/'}>JSON Editor</a></h3>
+      <p>Edit station JSON directly, validate against the shared schema, convert legacy formats.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/json-validator/'}>JSON Validator</a></h3>
+      <p>Paste or upload a collection and get an actionable validation report.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/stream-tester/'}>Stream Tester</a></h3>
+      <p>Optional browser stream preview — with an honest note about what it does and does not prove.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/metadata-assistant/'}>Metadata Assistant</a></h3>
+      <p>Configure now-playing metadata endpoints and preview them when the browser allows.</p></div>
+  </div>
+</Base>

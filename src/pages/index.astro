@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import catalog from '../../public/collections/index.json' with { type: 'json' };
+---
+
+<Base title="Rock FM — Support & Station Hub">
+  <section class="hero">
+    <div class="container">
+      <p class="tagline">Your Radio. Your Stations. Your Sound.</p>
+      <h1>Rock FM</h1>
+      <p class="lead">
+        A native SwiftUI rock &amp; metal radio app for iPhone and iPad — 16 built-in stations,
+        analog VU meters, vinyl mode, Music Intelligence and full station customization.
+        This is the official support site and station hub.
+      </p>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1rem">
+        <a class="btn gold" href={import.meta.env.BASE_URL + '/station-hub/'}>Open the Station Hub</a>
+        <a class="btn" href={import.meta.env.BASE_URL + '/collections/'}>Browse {catalog.collections.length} station collections</a>
+        <a class="btn secondary" href={import.meta.env.BASE_URL + '/documentation/'}>Documentation</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid two" style="margin-top:1.5rem">
+    <figure style="margin:0">
+      <img
+        src={import.meta.env.BASE_URL + '/screenshots/player-vintage-radio.png'}
+        alt="Rock FM player in Vintage theme: walnut wood chassis, cream face plates, VU meters, tuning dial"
+        loading="lazy"
+        style="width:100%;border-radius:10px;border:1px solid var(--border)"
+      />
+      <figcaption style="color:var(--text-2);font-size:0.85rem">
+        The player in the Vintage theme (app v1.0.0 — real screenshot).
+      </figcaption>
+    </figure>
+    <figure style="margin:0">
+      <img
+        src={import.meta.env.BASE_URL + '/screenshots/player-heavy-metal.png'}
+        alt="Rock FM player in Heavy Metal theme with gold knobs and red accents"
+        loading="lazy"
+        style="width:100%;border-radius:10px;border:1px solid var(--border)"
+      />
+      <figcaption style="color:var(--text-2);font-size:0.85rem">
+        The Heavy Metal default theme (app v1.0.0 — real screenshot).
+      </figcaption>
+    </figure>
+  </div>
+
+  <h2 style="margin-top:2.5rem">What the app does today</h2>
+  <p style="color:var(--text-2)">Only implemented features are listed. Planned items are marked explicitly.</p>
+  <div class="grid three">
+    <div class="panel">
+      <h3>📻 Radio</h3>
+      <ul>
+        <li>16 built-in rock &amp; metal stations</li>
+        <li>MP3 and AAC playback</li>
+        <li>Background audio &amp; Lock Screen controls</li>
+        <li>Analog VU meters (decorative)</li>
+        <li>Vinyl mode with spinning record &amp; crackle ambience</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>🧠 Music Intelligence</h3>
+      <ul>
+        <li>Synced lyrics (auto-anchored)</li>
+        <li>Artist information &amp; discography</li>
+        <li>Smart artwork enrichment</li>
+        <li>Listening statistics</li>
+        <li>Apple Music deep links</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>🎛 Stations</h3>
+      <ul>
+        <li>Custom stations in the app</li>
+        <li>Five themes (Heavy Metal default)</li>
+        <li>Native widgets</li>
+        <li>Backup &amp; restore</li>
+        <li><em>JSON station import/export &amp; Online Station Library — planned (see integration spec)</em></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 style="margin-top:2.5rem">Station Hub</h2>
+  <div class="grid three">
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/generator/'}>Station Generator</a></h3><p>Create a station without writing JSON — live preview and validation.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/collection-builder/'}>Collection Builder</a></h3><p>Build, reorder and export multi-station collections locally.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/discovery/'}>Radio Discovery</a></h3><p>Search the public Radio Browser database.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/json-editor/'}>JSON Editor</a></h3><p>Edit, validate and convert station JSON.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/stream-tester/'}>Stream Tester</a></h3><p>Optional browser stream preview with honest limits.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/station-hub/metadata-assistant/'}>Metadata Assistant</a></h3><p>Configure and preview now-playing endpoints.</p></div>
+  </div>
+
+  <h2 style="margin-top:2.5rem">App availability</h2>
+  <p>
+    Rock FM v1.0.0 runs on test devices today. An App Store link will appear here once the app
+    is published — it is intentionally not invented here.
+  </p>
+</Base>

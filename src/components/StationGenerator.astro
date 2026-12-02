@@ -1,0 +1,398 @@
+---
+/**
+ * Station Generator island: create a Rock FM-compatible station without
+ * writing JSON. Client-side only; no network required except logo preview.
+ */
+const { editTargetId = null } = Astro.props;
+---
+
+<section class="panel" id="generator" data-edit-target={editTargetId ?? ''}>
+  <h2>⚡ Station Generator</h2>
+  <p style="color:var(--text-2)">
+    Fill in the form — the JSON below stays valid automatically. At least one stream URL (MP3 or AAC) is required.
+  </p>
+
+  <div class="grid two">
+    <div>
+      <label for="g-name">Station name *</label>
+      <input id="g-name" autocomplete="off" maxlength="60" placeholder="Example Rock Radio" />
+      <label for="g-id">Station ID <span id="g-id-note">(generated; stable — editing is manual)</span></label>
+      <input id="g-id" autocomplete="off" placeholder="custom-example-rock" />
+      <label for="g-country">Country code (ISO, e.g. BE)</label>
+      <input id="g-country" autocomplete="off" placeholder="BE" maxlength="2" style="text-transform:uppercase" />
+      <label for="g-flag">Flag emoji</label>
+      <input id="g-flag" autocomplete="off" placeholder="🇧🇪" maxlength="8" />
+      <label for="g-website">Website</label>
+      <input id="g-website" type="url" autocomplete="off" placeholder="https://example.com" />
+      <label for="g-playlist">Playlist page (for track scraping)</label>
+      <input id="g-playlist" type="url" autocomplete="off" placeholder="https://example.com/playlist" />
+    </div>
+    <div>
+      <label for="g-mp3">MP3 stream URL</label>
+      <input id="g-mp3" type="url" autocomplete="off" placeholder="https://stream.example.com/live.mp3" />
+      <label for="g-aac">AAC stream URL (optional)</label>
+      <input id="g-aac" type="url" autocomplete="off" placeholder="https://stream.example.com/live.aac" />
+      <label for="g-meta">Metadata endpoints (one URL per line, tried in order)</label>
+      <textarea id="g-meta" rows="3" spellcheck="false" placeholder="https://stream.example.com/status-json.xsl"></textarea>
+      <label for="g-fallback">Fallback playlist URL (onlineradiobox style)</label>
+      <input id="g-fallback" type="url" autocomplete="off" placeholder="https://onlineradiobox.com/…" />
+      <label for="g-accent">Accent color (#RRGGBB)</label>
+      <div style="display:flex;gap:0.5rem">
+        <input id="g-accent" value="#FF4545" spellcheck="false" style="flex:1" />
+        <input id="g-accent-picker" type="color" value="#FF4545" style="width:3.2rem;padding:0.2rem" aria-label="Accent color picker" />
+      </div>
+    </div>
+  </div>
+
+  <h3>Preview</h3>
+  <div class="grid two">
+    <div class="panel" style="padding:0.8rem">
+      <div id="g-preview">
+        <span id="g-preview-flag" style="font-size:1.6rem"></span>
+        <strong id="g-preview-name" style="color:var(--gold)"></strong>
+        <span id="g-preview-country" class="pill"></span>
+        <div class="vu" style="margin-top:0.5rem"></div>
+        <p id="g-preview-note" style="font-size:0.8rem;color:var(--text-2);margin:0.4rem 0 0">
+          Decorative meter — not an audio measurement.
+        </p>
+      </div>
+    </div>
+    <div>
+      <label for="g-json">Live JSON (collection envelope, schema v1)</label>
+      <textarea id="g-json" class="code" rows="10" readonly aria-label="Generated station JSON"></textarea>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem">
+    <button class="btn gold" id="g-add">Add to collection</button>
+    <button class="btn" id="g-copy">Copy JSON</button>
+    <button class="btn secondary" id="g-download">Download JSON</button>
+    <button class="btn secondary" id="g-import">Import station JSON…</button>
+    <button class="btn secondary" id="g-reset">Reset</button>
+    <button class="btn secondary" id="g-undo" disabled>Undo</button>
+    <input type="file" id="g-file" accept="application/json,.json" hidden />
+  </div>
+  <p id="g-status" role="status" aria-live="polite" style="min-height:1.4em;font-size:0.9rem"></p>
+</section>
+
+<script>
+  import {
+    type Station,
+    FORMAT_ID,
+    SCHEMA_VERSION,
+    LIMITS,
+  } from '../models/station.js';
+  import { validateCollectionText, stationToCollection } from '../services/StationValidation.js';
+  import {
+    importStationJson,
+    serialize,
+    downloadJson,
+    stationFilename,
+  } from '../services/ImportExport.js';
+  import { saveDraft, loadDraft } from '../services/Storage.js';
+  import { countryFlag } from '../services/RadioBrowser.js';
+
+  // Built-in identifiers from the native app catalog (stations.json) —
+  // duplicates against these are warned, not invented.
+  const BUILT_IN_IDS = [
+    'rockfm', 'willy', 'willyclassx', 'ra', 'rametal', 'raclassic', 'rahard', 'raalt',
+    'bob', 'metal', 'paradise', 'rprock', 'kexp', 'fiprock', 'bobclassic', 'bobmetal',
+  ];
+
+  interface FormState {
+    name: string;
+    id: string;
+    countryCode: string;
+    flag: string;
+    website: string;
+    playlistURL: string;
+    mp3URL: string;
+    aacURL: string;
+    metadataURLs: string;
+    fallbackPlaylist: string;
+    accentHex: string;
+  }
+
+  const EMPTY: FormState = {
+    name: '', id: '', countryCode: '', flag: '', website: '', playlistURL: '',
+    mp3URL: '', aacURL: '', metadataURLs: '', fallbackPlaylist: '', accentHex: '#FF4545',
+  };
+
+  const fields = {
+    name: document.getElementById('g-name') as HTMLInputElement,
+    id: document.getElementById('g-id') as HTMLInputElement,
+    country: document.getElementById('g-country') as HTMLInputElement,
+    flag: document.getElementById('g-flag') as HTMLInputElement,
+    website: document.getElementById('g-website') as HTMLInputElement,
+    playlist: document.getElementById('g-playlist') as HTMLInputElement,
+    mp3: document.getElementById('g-mp3') as HTMLInputElement,
+    aac: document.getElementById('g-aac') as HTMLInputElement,
+    meta: document.getElementById('g-meta') as HTMLTextAreaElement,
+    fallback: document.getElementById('g-fallback') as HTMLInputElement,
+    accent: document.getElementById('g-accent') as HTMLInputElement,
+    accentPicker: document.getElementById('g-accent-picker') as HTMLInputElement,
+    json: document.getElementById('g-json') as HTMLTextAreaElement,
+    status: document.getElementById('g-status') as HTMLElement,
+    previewFlag: document.getElementById('g-preview-flag') as HTMLElement,
+    previewName: document.getElementById('g-preview-name') as HTMLElement,
+    previewCountry: document.getElementById('g-preview-country') as HTMLElement,
+    add: document.getElementById('g-add') as HTMLButtonElement,
+    copy: document.getElementById('g-copy') as HTMLButtonElement,
+    download: document.getElementById('g-download') as HTMLButtonElement,
+    importBtn: document.getElementById('g-import') as HTMLButtonElement,
+    reset: document.getElementById('g-reset') as HTMLButtonElement,
+    undo: document.getElementById('g-undo') as HTMLButtonElement,
+    file: document.getElementById('g-file') as HTMLInputElement,
+  };
+
+  let state: FormState = { ...EMPTY };
+  let idLocked = false; // once generated/imported, name changes never regenerate it
+  let undoSnapshot: FormState | null = null;
+
+  function slugify(name: string): string {
+    return (
+      'custom-' +
+      name
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, LIMITS.maxIdLength - 7)
+    );
+  }
+
+  function readForm(): FormState {
+    return {
+      name: fields.name.value.trim(),
+      id: fields.id.value.trim(),
+      countryCode: fields.country.value.trim().toUpperCase(),
+      flag: fields.flag.value.trim(),
+      website: fields.website.value.trim(),
+      playlistURL: fields.playlist.value.trim(),
+      mp3URL: fields.mp3.value.trim(),
+      aacURL: fields.aac.value.trim(),
+      metadataURLs: fields.meta.value
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .join('\n'),
+      fallbackPlaylist: fields.fallback.value.trim(),
+      accentHex: fields.accent.value.trim(),
+    };
+  }
+
+  function toStation(s: FormState): Station {
+    const station: Station = {
+      id: s.id,
+      name: s.name,
+      flag: s.flag || (s.countryCode ? countryFlag(s.countryCode) : '📻'),
+      accentHex: /^[0-9a-fA-F]{6}$/.test(s.accentHex.slice(1)) ? s.accentHex.toUpperCase() : '#FF4545',
+    };
+    if (s.countryCode) station.countryCode = s.countryCode;
+    if (s.website) station.website = s.website;
+    if (s.playlistURL) station.playlistURL = s.playlistURL;
+    if (s.mp3URL) station.mp3URL = s.mp3URL;
+    if (s.aacURL) station.aacURL = s.aacURL;
+    const meta = s.metadataURLs.split('\n').filter(Boolean);
+    if (meta.length > 0) station.metadataURLs = meta;
+    if (s.fallbackPlaylist) station.fallbackPlaylist = s.fallbackPlaylist;
+    return station;
+  }
+
+  function collectionText(s: FormState): string {
+    return serialize(stationToCollection(toStation(s), s.name ? `Station: ${s.name}` : 'My station'));
+  }
+
+  function setStatus(message: string, kind: 'ok' | 'err' | 'warn' = 'ok'): void {
+    fields.status.textContent = message;
+    fields.status.style.color = kind === 'ok' ? 'var(--ok)' : kind === 'warn' ? 'var(--warn)' : 'var(--err)';
+  }
+
+  function snapshot(): void {
+    undoSnapshot = { ...state };
+    fields.undo.disabled = false;
+  }
+
+  function render(): void {
+    state = readForm();
+    // Auto-flag from country when the flag field was never touched.
+    if (!state.flag && state.countryCode) {
+      fields.flag.value = countryFlag(state.countryCode);
+      state.flag = fields.flag.value;
+    }
+    // Identifier: generated from the name until it exists; then stable.
+    if (!state.id && state.name) {
+      const generated = slugify(state.name);
+      fields.id.value = generated;
+      state.id = generated;
+      idLocked = true;
+    }
+    fields.json.value = collectionText(state);
+    fields.previewFlag.textContent = state.flag || '📻';
+    fields.previewName.textContent = state.name || '—';
+    fields.previewCountry.textContent = state.countryCode || '';
+    (fields.previewCountry as HTMLElement).style.borderColor = state.accentHex;
+
+    const result = validateCollectionText(fields.json.value);
+    const nameField = fields.name;
+    nameField.classList.toggle('invalid', !state.name);
+    const streamOk = Boolean(state.mp3URL || state.aacURL);
+    fields.mp3.classList.toggle('invalid', !streamOk && !state.aacURL);
+    fields.aac.classList.toggle('invalid', !streamOk && !state.mp3URL);
+    fields.country.classList.toggle('invalid', Boolean(state.countryCode && !/^[A-Z]{2}$/.test(state.countryCode)));
+    fields.accent.classList.toggle('invalid', !/^#[0-9a-fA-F]{6}$/.test(state.accentHex));
+
+    const dupWarning =
+      state.id && BUILT_IN_IDS.includes(state.id)
+        ? 'Identifier collides with a built-in station — pick another.'
+        : '';
+    const errors = result.issues.filter((i) => i.severity === 'error');
+    if (errors.length === 0 && !dupWarning) {
+      setStatus('Valid station configuration.', 'ok');
+      fields.add.disabled = false;
+      fields.download.disabled = false;
+    } else {
+      setStatus(dupWarning || errors[0]?.message || 'Validation failed.', dupWarning ? 'warn' : 'err');
+      fields.add.disabled = true;
+      fields.download.disabled = true;
+    }
+  }
+
+  function writeForm(s: FormState): void {
+    fields.name.value = s.name;
+    fields.id.value = s.id;
+    fields.country.value = s.countryCode;
+    fields.flag.value = s.flag;
+    fields.website.value = s.website;
+    fields.playlist.value = s.playlistURL;
+    fields.mp3.value = s.mp3URL;
+    fields.aac.value = s.aacURL;
+    fields.meta.value = s.metadataURLs;
+    fields.fallback.value = s.fallbackPlaylist;
+    fields.accent.value = s.accentHex;
+    fields.accentPicker.value = s.accentHex;
+    idLocked = Boolean(s.id);
+    render();
+  }
+
+  // Wire events.
+  for (const input of [fields.name, fields.id, fields.country, fields.flag, fields.website,
+    fields.playlist, fields.mp3, fields.aac, fields.meta, fields.fallback, fields.accent]) {
+    input.addEventListener('input', () => {
+      // A manual id edit locks it permanently.
+      if (document.activeElement === fields.id) idLocked = true;
+      if (!idLocked && !state.id) { /* id regenerates in render() */ }
+      render();
+    });
+  }
+  fields.accentPicker.addEventListener('input', () => {
+    fields.accent.value = fields.accentPicker.value.toUpperCase();
+    render();
+  });
+  fields.accent.addEventListener('input', () => {
+    if (/^#[0-9a-fA-F]{6}$/.test(fields.accent.value)) fields.accentPicker.value = fields.accent.value;
+  });
+
+  fields.copy.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(fields.json.value);
+    setStatus('JSON copied to the clipboard.', 'ok');
+  });
+  fields.download.addEventListener('click', () => {
+    downloadJson(stationFilename(toStation(state)), fields.json.value);
+    setStatus('Downloaded — import it in Rock FM: Stations → import.', 'ok');
+  });
+  fields.add.addEventListener('click', () => {
+    const collection = loadDraft() ?? {
+      format: FORMAT_ID,
+      schemaVersion: SCHEMA_VERSION as 1,
+      name: 'My collection',
+      stations: [],
+    };
+    if (collection.stations.some((s) => s.id === state.id)) {
+      setStatus(`A station with id "${state.id}" is already in the collection.`, 'err');
+      return;
+    }
+    if (collection.stations.length >= LIMITS.maxStationsPerCollection) {
+      setStatus(`Collection limit reached (${LIMITS.maxStationsPerCollection} stations).`, 'err');
+      return;
+    }
+    snapshot();
+    collection.stations.push(toStation(state));
+    try {
+      saveDraft(collection);
+      setStatus(`Added "${state.name}" to the local collection (${collection.stations.length} stations). Open the Collection Builder to export it.`, 'ok');
+    } catch (error) {
+      setStatus((error as Error).message, 'err');
+    }
+  });
+  fields.importBtn.addEventListener('click', () => fields.file.click());
+  fields.file.addEventListener('change', async () => {
+    const file = fields.file.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    const outcome = importStationJson(text);
+    if (outcome.kind === 'error') {
+      setStatus(outcome.message, 'err');
+      return;
+    }
+    const station = outcome.collection.stations[0];
+    if (!station) {
+      setStatus('No station found in the file.', 'err');
+      return;
+    }
+    snapshot();
+    writeForm({
+      name: station.name,
+      id: station.id,
+      countryCode: station.countryCode ?? '',
+      flag: station.flag ?? '',
+      website: station.website ?? '',
+      playlistURL: station.playlistURL ?? '',
+      mp3URL: station.mp3URL ?? '',
+      aacURL: station.aacURL ?? '',
+      metadataURLs: (station.metadataURLs ?? []).join('\n'),
+      fallbackPlaylist: station.fallbackPlaylist ?? '',
+      accentHex: station.accentHex ?? '#FF4545',
+    });
+    setStatus(outcome.note ?? 'Station imported.', 'ok');
+  });
+  fields.reset.addEventListener('click', () => {
+    snapshot();
+    writeForm({ ...EMPTY });
+    setStatus('Form reset.', 'ok');
+  });
+  fields.undo.addEventListener('click', () => {
+    if (undoSnapshot) {
+      writeForm(undoSnapshot);
+      undoSnapshot = null;
+      fields.undo.disabled = true;
+      setStatus('Reverted the last edit.', 'ok');
+    }
+  });
+
+  // Edit handoff from the Collection Builder (?edit=<id> in localStorage).
+  const editId = document.getElementById('generator')?.getAttribute('data-edit-target');
+  if (editId) {
+    const collection = loadDraft();
+    const station = collection?.stations.find((s) => s.id === editId);
+    if (station) {
+      writeForm({
+        name: station.name,
+        id: station.id,
+        countryCode: station.countryCode ?? '',
+        flag: station.flag ?? '',
+        website: station.website ?? '',
+        playlistURL: station.playlistURL ?? '',
+        mp3URL: station.mp3URL ?? '',
+        aacURL: station.aacURL ?? '',
+        metadataURLs: (station.metadataURLs ?? []).join('\n'),
+        fallbackPlaylist: station.fallbackPlaylist ?? '',
+        accentHex: station.accentHex,
+      });
+      setStatus(`Editing "${station.name}" — use "Add to collection" only after changing the ID, or edit it in the builder.`, 'warn');
+      localStorage.removeItem('rockfm.editTarget');
+    }
+  }
+
+  render();
+</script>

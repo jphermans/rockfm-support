@@ -1,0 +1,210 @@
+---
+/**
+ * Radio Discovery island: public Radio Browser API, called directly from
+ * the browser with server fallback, debounced search, cancellation and
+ * honest labeling of externally-reported availability.
+ */
+---
+
+<section class="panel" id="discovery">
+  <h2>📡 Radio Discovery</h2>
+  <p style="color:var(--text-2)">
+    Search the community-maintained <a href="https://www.radio-browser.info" rel="noopener">Radio Browser</a> database.
+    Availability shown here is <strong>externally reported</strong>, not verified Rock FM compatibility.
+    Searching sends your IP address to the Radio Browser servers (see the privacy policy).
+  </p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:end">
+    <div style="flex:2;min-width:12rem">
+      <label for="d-name">Station name</label>
+      <input id="d-name" placeholder="Search by name…" autocomplete="off" />
+    </div>
+    <div style="flex:1;min-width:7rem">
+      <label for="d-country">Country</label>
+      <input id="d-country" placeholder="BE, DE, US…" maxlength="2" style="text-transform:uppercase" autocomplete="off" />
+    </div>
+    <div style="flex:1;min-width:7rem">
+      <label for="d-tag">Genre / tag</label>
+      <input id="d-tag" placeholder="rock, metal…" autocomplete="off" />
+    </div>
+    <div style="flex:1;min-width:6.5rem">
+      <label for="d-codec">Codec</label>
+      <select id="d-codec">
+        <option value="">Any</option>
+        <option value="MP3">MP3</option>
+        <option value="AAC">AAC</option>
+      </select>
+    </div>
+    <div>
+      <button class="btn" id="d-search">Search</button>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:0.5rem;margin-top:0.8rem;align-items:center">
+    <button class="btn secondary" id="d-prev" disabled>← Previous</button>
+    <button class="btn secondary" id="d-next" disabled>Next →</button>
+    <span id="d-meta" role="status" aria-live="polite" style="color:var(--text-2);font-size:0.85rem"></span>
+  </div>
+
+  <div style="overflow-x:auto;margin-top:1rem">
+    <table>
+      <thead>
+        <tr><th>Station</th><th>Country</th><th>Codec · Bitrate</th><th>Reported availability</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="d-rows"></tbody>
+    </table>
+  </div>
+  <p id="d-error" role="alert" style="color:var(--err)"></p>
+</section>
+
+<script>
+  import { searchStations, toRockFmStation, type DiscoveryStation } from '../services/RadioBrowser.js';
+  import { serialize, downloadJson, stationFilename } from '../services/ImportExport.js';
+  import { stationToCollection } from '../services/StationValidation.js';
+  import { saveDraft, loadDraft } from '../services/Storage.js';
+  import { FORMAT_ID, SCHEMA_VERSION, LIMITS, type Station } from '../models/station.js';
+
+  const el = {
+    name: document.getElementById('d-name') as HTMLInputElement,
+    country: document.getElementById('d-country') as HTMLInputElement,
+    tag: document.getElementById('d-tag') as HTMLInputElement,
+    codec: document.getElementById('d-codec') as HTMLSelectElement,
+    search: document.getElementById('d-search') as HTMLButtonElement,
+    prev: document.getElementById('d-prev') as HTMLButtonElement,
+    next: document.getElementById('d-next') as HTMLButtonElement,
+    meta: document.getElementById('d-meta') as HTMLElement,
+    rows: document.getElementById('d-rows') as HTMLTableSectionElement,
+    error: document.getElementById('d-error') as HTMLElement,
+  };
+
+  let offset = 0;
+  let controller: AbortController | null = null;
+  let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function escapeHtml(value: string): string {
+    const div = document.createElement('div');
+    div.textContent = value;
+    return div.innerHTML;
+  }
+
+  function stationFromResult(result: DiscoveryStation): Station {
+    const partial = toRockFmStation(result);
+    return { ...partial, accentHex: partial.accentHex ?? '#FF4545' };
+  }
+
+  function renderResults(stations: DiscoveryStation[]): void {
+    el.rows.innerHTML = '';
+    for (const result of stations) {
+      const tr = document.createElement('tr');
+      const name = document.createElement('td');
+      name.innerHTML = `<strong>${escapeHtml(result.name)}</strong><br><span style="color:var(--text-2);font-size:0.8rem">${escapeHtml(result.tags.split(',').slice(0, 3).join(', '))}</span>`;
+      const country = document.createElement('td');
+      country.textContent = result.countrycode ?? '—';
+      const codec = document.createElement('td');
+      codec.textContent = `${result.codec} · ${result.bitrate} kbps`;
+      const availability = document.createElement('td');
+      const pill = document.createElement('span');
+      pill.className = `pill ${result.lastcheckok === 1 ? 'ok' : 'warn'}`;
+      pill.textContent = result.lastcheckok === 1 ? 'reported OK' : 'reported broken';
+      pill.title = 'Externally reported by Radio Browser — not verified Rock FM compatibility.';
+      availability.append(pill);
+      const actions = document.createElement('td');
+      const add = document.createElement('button');
+      add.className = 'btn secondary';
+      add.style.cssText = 'padding:0.25rem 0.55rem;margin-right:0.3rem;font-size:0.85rem';
+      add.textContent = '+ Collection';
+      add.addEventListener('click', () => addToCollection(stationFromResult(result)));
+      const download = document.createElement('button');
+      download.className = 'btn secondary';
+      download.style.cssText = 'padding:0.25rem 0.55rem;font-size:0.85rem';
+      download.textContent = 'JSON';
+      download.addEventListener('click', () => {
+        const station = stationFromResult(result);
+        downloadJson(stationFilename(station), serialize(stationToCollection(station)));
+      });
+      const site = document.createElement('a');
+      site.className = 'btn secondary';
+      site.style.cssText = 'padding:0.25rem 0.55rem;margin-left:0.3rem;font-size:0.85rem;text-decoration:none';
+      site.textContent = 'Site';
+      site.href = result.homepage;
+      site.rel = 'noopener noreferrer';
+      site.target = '_blank';
+      actions.append(add, download, site);
+      tr.append(name, country, codec, availability, actions);
+      el.rows.append(tr);
+    }
+  }
+
+  function addToCollection(station: Station): void {
+    const collection = loadDraft() ?? {
+      format: FORMAT_ID,
+      schemaVersion: SCHEMA_VERSION as 1,
+      name: 'My Rock Stations',
+      stations: [],
+    };
+    if (collection.stations.some((s) => s.id === station.id)) {
+      el.error.textContent = `"${station.name}" is already in the local collection.`;
+      return;
+    }
+    if (collection.stations.length >= LIMITS.maxStationsPerCollection) {
+      el.error.textContent = `Collection limit reached (${LIMITS.maxStationsPerCollection}).`;
+      return;
+    }
+    collection.stations.push(station);
+    try {
+      saveDraft(collection);
+      el.error.textContent = '';
+      el.meta.textContent = `Added "${station.name}" to the local collection (${collection.stations.length} stations).`;
+    } catch (error) {
+      el.error.textContent = (error as Error).message;
+    }
+  }
+
+  async function run(reset = true): Promise<void> {
+    if (reset) offset = 0;
+    controller?.abort();
+    controller = new AbortController();
+    el.error.textContent = '';
+    el.meta.textContent = 'Searching…';
+    el.rows.innerHTML = '';
+    const result = await searchStations(
+      {
+        name: el.name.value.trim() || undefined,
+        countryCode: el.country.value.trim().toUpperCase() || undefined,
+        tag: el.tag.value.trim() || undefined,
+        codec: el.codec.value || undefined,
+        limit: 40,
+        offset,
+      },
+      controller.signal,
+    );
+    if (result.kind === 'ok') {
+      renderResults(result.stations);
+      el.meta.textContent = `${result.stations.length} results (page ${Math.floor(offset / 40) + 1}, server ${new URL(result.server).host})`;
+      el.prev.disabled = offset === 0;
+      el.next.disabled = result.stations.length < 40;
+    } else {
+      el.meta.textContent = '';
+      el.error.textContent = result.message;
+      el.prev.disabled = true;
+      el.next.disabled = true;
+    }
+  }
+
+  el.search.addEventListener('click', () => void run(true));
+  for (const input of [el.name, el.country, el.tag] as HTMLInputElement[]) {
+    input.addEventListener('input', () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => void run(true), 500);
+    });
+  }
+  el.codec.addEventListener('change', () => void run(true));
+  el.prev.addEventListener('click', () => {
+    offset = Math.max(0, offset - 40);
+    void run(false);
+  });
+  el.next.addEventListener('click', () => {
+    offset += 40;
+    void run(false);
+  });
+</script>

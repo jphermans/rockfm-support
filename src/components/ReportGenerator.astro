@@ -1,0 +1,131 @@
+---
+/**
+ * Bug report / feature request generator: builds a Markdown report in the
+ * browser for copy/paste into GitHub Issues. No data is sent anywhere;
+ * diagnostics are only included when the user explicitly pastes them.
+ */
+const { mode } = Astro.props;
+const isBug = mode !== 'feature';
+const appVersion = '1.0.0';
+---
+
+<section class="panel" id="report">
+  <h2>{isBug ? '🐞 Bug report generator' : '💡 Feature request generator'}</h2>
+  <p style="color:var(--text-2)">
+    Fill in what you know — the Markdown report below is generated locally in your browser.
+    Copy it into a <a href="https://github.com/jphermans/rockfm-support/issues/new/choose" rel="noopener">GitHub issue</a>
+    (a GitHub account is required to submit; browsing and generating never is).
+    Nothing is submitted automatically and no credentials should ever be pasted here.
+  </p>
+
+  <div class="grid two">
+    <div>
+      <label for="r-app-version">App version</label>
+      <input id="r-app-version" value={`Rock FM ${appVersion} (iOS app)`} />
+      <label for="r-ios">iOS / iPadOS version</label>
+      <input id="r-ios" placeholder="e.g. iOS 26.1" />
+      <label for="r-device">Device model</label>
+      <input id="r-device" placeholder="e.g. iPhone 16 Pro Max" />
+      <label for="r-feature">Affected feature</label>
+      <select id="r-feature">
+        {['Playback', 'Station tuning', 'Custom stations', 'Metadata / now playing', 'Lyrics', 'Music Intelligence', 'Widgets', 'Background audio', 'Backup & restore', 'Station import/export', 'Other'].map((f) => <option>{f}</option>)}
+      </select>
+      <label for="r-station">Radio station (if relevant)</label>
+      <input id="r-station" placeholder="e.g. Rock FM Online / custom station" />
+    </div>
+    <div>
+      <label for="r-description">{isBug ? 'What went wrong' : 'Describe the feature'}</label>
+      <textarea id="r-description" rows="4" placeholder={isBug ? 'What happened?' : 'What would you like the app to do?'}></textarea>
+      <label for="r-steps">{isBug ? 'Steps to reproduce' : 'Why it matters / use case'}</label>
+      <textarea id="r-steps" rows="4" placeholder={isBug ? '1. …' : '…'}></textarea>
+      <label for="r-expected">{isBug ? 'Expected behavior' : 'Suggested implementation (optional)'}</label>
+      <textarea id="r-expected" rows="2"></textarea>
+      <label for="r-actual">{isBug ? 'Actual behavior' : 'Anything else'}</label>
+      <textarea id="r-actual" rows="2"></textarea>
+    </div>
+  </div>
+
+  <label for="r-markdown">Generated Markdown report</label>
+  <textarea id="r-markdown" class="code" rows="14" readonly></textarea>
+  <div style="display:flex;gap:0.5rem;margin-top:0.6rem;flex-wrap:wrap">
+    <button class="btn gold" id="r-copy">Copy report</button>
+    <button class="btn secondary" id="r-download">Download .md</button>
+    <a class="btn secondary" href="https://github.com/jphermans/rockfm-support/issues/new/choose" rel="noopener" style="text-decoration:none;line-height:1.9">Open GitHub Issues…</a>
+  </div>
+</section>
+
+<script>
+  const isBug = Boolean(document.getElementById('r-steps') && document.getElementById('r-actual') && document.querySelector('#report h2')?.textContent?.includes('Bug'));
+  const ids = ['r-app-version', 'r-ios', 'r-device', 'r-feature', 'r-station', 'r-description', 'r-steps', 'r-expected', 'r-actual'];
+  const fields: Record<string, HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> = {};
+  for (const id of ids) fields[id] = document.getElementById(id) as HTMLInputElement;
+  const output = document.getElementById('r-markdown') as HTMLTextAreaElement;
+
+  function value(id: string): string {
+    return (fields[id] as { value: string }).value.trim() || '_not provided_';
+  }
+
+  function build(): void {
+    if (isBug) {
+      output.value = [
+        '### Bug report',
+        '',
+        `- **App version:** ${value('r-app-version')}`,
+        `- **iOS/iPadOS version:** ${value('r-ios')}`,
+        `- **Device:** ${value('r-device')}`,
+        `- **Affected feature:** ${value('r-feature')}`,
+        `- **Radio station:** ${value('r-station')}`,
+        '',
+        '#### What went wrong',
+        value('r-description'),
+        '',
+        '#### Steps to reproduce',
+        value('r-steps'),
+        '',
+        '#### Expected behavior',
+        value('r-expected'),
+        '',
+        '#### Actual behavior',
+        value('r-actual'),
+        '',
+        '_Diagnostics: none attached. Add Rock FM → Settings → Diagnostics export only if you are comfortable sharing it; it contains no credentials._',
+      ].join('\n');
+    } else {
+      output.value = [
+        '### Feature request',
+        '',
+        `- **App version:** ${value('r-app-version')}`,
+        `- **Area:** ${value('r-feature')}`,
+        '',
+        '#### The feature',
+        value('r-description'),
+        '',
+        '#### Why it matters',
+        value('r-steps'),
+        '',
+        '#### Suggested implementation',
+        value('r-expected'),
+        '',
+        value('r-actual') !== '_not provided_' ? `#### Notes\n${value('r-actual')}` : '',
+      ].join('\n');
+    }
+  }
+
+  for (const id of ids) {
+    fields[id]?.addEventListener('input', build);
+    fields[id]?.addEventListener('change', build);
+  }
+  document.getElementById('r-copy')?.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(output.value);
+  });
+  document.getElementById('r-download')?.addEventListener('click', () => {
+    const blob = new Blob([output.value], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = isBug ? 'rockfm-bug-report.md' : 'rockfm-feature-request.md';
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5_000);
+  });
+  build();
+</script>

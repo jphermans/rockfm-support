@@ -1,0 +1,55 @@
+{
+  "format": "rockfm-stations",
+  "schemaVersion": 1,
+  "name": "American Rock",
+  "description": "US rock radio (SomaFM, Radio Paradise, KEXP) from the Rock FM built-in catalog.",
+  "stations": [
+    {
+      "id": "metal",
+      "name": "SomaFM Metal Detector",
+      "flag": "🇺🇸",
+      "countryCode": "US",
+      "website": "https://somafm.com/metal/",
+      "playlistURL": "https://somafm.com/metal/",
+      "mp3URL": "https://ice5.somafm.com/metal-128-mp3",
+      "aacURL": "https://ice5.somafm.com/metal-64-aac",
+      "metadataURLs": [
+        "https://somafm.com/metal/songhistory.html"
+      ],
+      "fallbackPlaylist": "https://onlineradiobox.com/us/somafmmetaldetector/playlist/?lang=en",
+      "accentHex": "#bb80ff"
+    },
+    {
+      "id": "paradise",
+      "name": "Radio Paradise Main Mix",
+      "flag": "🇺🇸",
+      "countryCode": "US",
+      "website": "https://radioparadise.com/",
+      "playlistURL": "https://radioparadise.com/",
+      "mp3URL": "https://stream.radioparadise.com/mp3-192",
+      "aacURL": "https://stream.radioparadise.com/aac-64",
+      "accentHex": "#62c89b"
+    },
+    {
+      "id": "rprock",
+      "name": "Radio Paradise Rock Mix",
+      "flag": "🇺🇸",
+      "countryCode": "US",
+      "website": "https://radioparadise.com/",
+      "playlistURL": "https://radioparadise.com/",
+      "mp3URL": "https://stream.radioparadise.com/rock-192",
+      "accentHex": "#62c89b"
+    },
+    {
+      "id": "kexp",
+      "name": "KEXP Seattle",
+      "flag": "🇺🇸",
+      "countryCode": "US",
+      "website": "https://www.kexp.org/",
+      "playlistURL": "https://www.kexp.org/",
+      "mp3URL": "https://kexp-mp3-128.streamguys1.com/kexp128.mp3",
+      "fallbackPlaylist": "https://onlineradiobox.com/us/kexp/playlist/?lang=en",
+      "accentHex": "#f0b94c"
+    }
+  ]
+}

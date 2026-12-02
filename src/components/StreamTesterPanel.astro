@@ -1,0 +1,82 @@
+---
+/**
+ * Stream Tester island: optional browser preview via the HTML audio
+ * element. One preview at a time; explicit user action only. States and
+ * honesty contract are documented in the panel itself.
+ */
+---
+
+<section class="panel" id="stream-tester">
+  <h2>🎧 Stream Tester</h2>
+  <p style="color:var(--text-2)">
+    Optional browser preview. A <em>successful</em> browser test does not guarantee the native app
+    can play the stream, and a <em>failed</em> browser test does not prove the station is broken —
+    browsers enforce CORS, mixed-content and codec rules the app does not.
+  </p>
+
+  <label for="s-url">Stream URL (MP3 or AAC)</label>
+  <input id="s-url" type="url" placeholder="https://stream.example.com/live.mp3" />
+
+  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-top:0.8rem">
+    <button class="btn" id="s-play">▶ Start preview</button>
+    <button class="btn secondary" id="s-stop">■ Stop</button>
+    <label style="margin:0;display:flex;align-items:center;gap:0.4rem">
+      Volume
+      <input id="s-volume" type="range" min="0" max="1" step="0.05" value="0.8" style="width:8rem" />
+    </label>
+  </div>
+
+  <p id="s-status" role="status" aria-live="polite" style="font-weight:700"></p>
+  <p id="s-detail" style="color:var(--text-2);min-height:1.2em"></p>
+</section>
+
+<script>
+  import { previewStream, stopPreview, type StreamStatus } from '../services/StreamTester.js';
+
+  const el = {
+    url: document.getElementById('s-url') as HTMLInputElement,
+    play: document.getElementById('s-play') as HTMLButtonElement,
+    stop: document.getElementById('s-stop') as HTMLButtonElement,
+    volume: document.getElementById('s-volume') as HTMLInputElement,
+    status: document.getElementById('s-status') as HTMLElement,
+    detail: document.getElementById('s-detail') as HTMLElement,
+  };
+
+  const STATUS_LABEL: Record<StreamStatus, string> = {
+    'not-tested': 'NOT TESTED',
+    connecting: 'CONNECTING',
+    buffering: 'BUFFERING',
+    playing: 'PLAYING (browser)',
+    stopped: 'STOPPED',
+    'connection-failed': 'CONNECTION FAILED',
+    'unsupported-format': 'UNSUPPORTED IN BROWSER',
+    'browser-restriction': 'BROWSER RESTRICTION',
+    unknown: 'UNKNOWN',
+  };
+
+  let stop: (() => void) | null = null;
+
+  function show(status: string, detail: string, valid: boolean): void {
+    el.status.textContent = STATUS_LABEL[status as StreamStatus] ?? status.toUpperCase();
+    el.status.style.color = status === 'playing' ? 'var(--ok)' : 'not-tested|stopped'.includes(status) ? 'var(--text-2)' : 'var(--err)';
+    el.detail.textContent = `${detail}${valid ? '' : ''}`;
+    if (!valid) el.detail.textContent = detail;
+  }
+
+  el.play.addEventListener('click', () => {
+    stop?.();
+    stop = previewStream(el.url.value.trim(), (state) => show(state.status, state.detail, state.urlValid));
+  });
+  el.stop.addEventListener('click', () => {
+    stop?.();
+    stop = null;
+    stopPreview();
+    show('stopped', 'Stopped.', true);
+  });
+  el.volume.addEventListener('input', () => {
+    const audio = document.querySelector('audio');
+    if (audio instanceof HTMLAudioElement) audio.volume = Number(el.volume.value);
+  });
+
+  show('not-tested', 'Enter a stream URL and press Start preview. Playback only begins on your explicit action.', true);
+</script>

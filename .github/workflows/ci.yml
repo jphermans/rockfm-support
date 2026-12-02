@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (locked)
+        run: npm ci
+
+      - name: Type check
+        run: npm run check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit + integration tests
+        run: npm test
+
+      - name: Validate public collections
+        run: npm run validate:collections
+
+      - name: Catalog is up to date
+        run: |
+          cp public/collections/index.json /tmp/catalog-before.json
+          npm run catalog
+          diff /tmp/catalog-before.json public/collections/index.json || {
+            echo "::error::public/collections/index.json is stale — run 'npm run catalog' and commit the result."
+            exit 1
+          }
+
+      - name: Production build
+        run: npm run build
+
+      - name: Static output sanity (base path + key routes)
+        run: |
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/station-hub/generator/index.html
+          test -f dist/collections/index.html
+          test -f dist/privacy/index.html
+          test -f dist/support/faq/index.html
+          test -f dist/schemas/rockfm-stations-v1.schema.json
+          test -f dist/collections/index.json
+          grep -q '/rockfm-support/' dist/index.html
+          echo "Static output OK."

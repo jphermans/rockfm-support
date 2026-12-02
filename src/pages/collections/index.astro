@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import catalog from '../../../public/collections/index.json' with { type: 'json' };
+
+const collections = [...catalog.collections].sort((a, b) => a.name.localeCompare(b.name));
+const absolute = (path: string) => new URL(import.meta.env.BASE_URL + '/collections/' + path, Astro.site).toString();
+---
+
+<Base title="Station Collections" description="Curated public Rock FM station collections, downloadable as JSON." crumbs={[['Home', import.meta.env.BASE_URL + '/']]}>
+  <h1>📻 Station Collections</h1>
+  <p style="color:var(--text-2)">
+    Curated collections built from the Rock FM built-in station catalog — every stream URL and
+    metadata endpoint below comes from the shipping app, not from invention. “Curated” means
+    app-catalog sourced; it does <strong>not</strong> mean independently stream-verified — see the
+    <a href={import.meta.env.BASE_URL + '/documentation/'}>documentation</a>.
+  </p>
+
+  <div class="grid two">
+    {collections.map((entry) => (
+      <div class="panel">
+        <h3><a href={import.meta.env.BASE_URL + '/collections/' + entry.id + '/'}>{entry.name}</a></h3>
+        <p style="color:var(--text-2)">{entry.description}</p>
+        <p>
+          <span class="pill ok">{entry.stationCount} stations</span>
+          {entry.countryCodes.map((code) => <span class="pill">{code}</span>)}
+          {entry.categories.map((category) => <span class="pill">{category}</span>)}
+        </p>
+        <p style="font-size:0.85rem">
+          <a href={absolute(entry.path)}>Direct JSON download</a> · v{entry.collectionVersion}
+        </p>
+      </div>
+    ))}
+  </div>
+
+  <h2 style="margin-top:2rem">Machine-readable catalog</h2>
+  <p>
+    The <a href={absolute('index.json')}>collections catalog (index.json)</a> is what the native app
+    will use to discover these collections. Adding a collection requires only a new JSON file —
+    no website code changes.
+  </p>
+</Base>

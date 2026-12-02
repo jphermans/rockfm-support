@@ -1,0 +1,49 @@
+{
+  "format": "rockfm-stations",
+  "schemaVersion": 1,
+  "name": "Belgian Rock",
+  "description": "Rock radio stations from Belgium, curated from the Rock FM built-in catalog.",
+  "stations": [
+    {
+      "id": "rockfm",
+      "name": "Rock FM Online",
+      "flag": "🇧🇪",
+      "countryCode": "BE",
+      "website": "https://rockfmonline.be/",
+      "playlistURL": "https://rockfmonline.be/playlist.php",
+      "mp3URL": "https://streams.movemedia.eu/rockfmonline",
+      "aacURL": "https://streams.movemedia.eu/rockfmonline-low",
+      "metadataURLs": [
+        "https://streams.movemedia.eu:8440/stats?sid=1&json=1",
+        "http://streams.movemedia.eu:8440/stats?sid=1&json=1",
+        "https://streams.movemedia.eu/status-json.xsl"
+      ],
+      "fallbackPlaylist": "https://onlineradiobox.com/be/rockfm/playlist/?lang=en",
+      "accentHex": "#ff4545"
+    },
+    {
+      "id": "willy",
+      "name": "Willy",
+      "flag": "🇧🇪",
+      "countryCode": "BE",
+      "website": "https://www.willy.radio/",
+      "playlistURL": "https://www.willy.radio/",
+      "mp3URL": "https://streams.radio.dpgmedia.cloud/redirect/willy_be/mp3",
+      "aacURL": "https://streams.radio.dpgmedia.cloud/redirect/willy_be/aac",
+      "fallbackPlaylist": "https://onlineradiobox.com/be/willy/playlist/?lang=en",
+      "accentHex": "#e8ad36"
+    },
+    {
+      "id": "willyclassx",
+      "name": "Willy Class X",
+      "flag": "🇧🇪",
+      "countryCode": "BE",
+      "website": "https://www.willy.radio/",
+      "playlistURL": "https://www.willy.radio/",
+      "mp3URL": "https://streams.radio.dpgmedia.cloud/redirect/willy_be_class_x/mp3",
+      "aacURL": "https://streams.radio.dpgmedia.cloud/redirect/willy_be_class_x/aac",
+      "fallbackPlaylist": "https://onlineradiobox.com/be/willyclassx/playlist/?lang=en",
+      "accentHex": "#e8ad36"
+    }
+  ]
+}

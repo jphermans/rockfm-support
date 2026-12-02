@@ -1,0 +1,14 @@
+{
+  "format": "rockfm-stations",
+  "schemaVersion": 3,
+  "name": "Future format",
+  "stations": [
+    {
+      "id": "custom-future",
+      "name": "From The Future",
+      "flag": "📻",
+      "mp3URL": "https://stream.example.com/live.mp3",
+      "accentHex": "#FF4545"
+    }
+  ]
+}

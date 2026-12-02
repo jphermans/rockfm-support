@@ -1,0 +1,97 @@
+---
+import Base from '../../layouts/Base.astro';
+import catalogData from '../../../public/collections/index.json' with { type: 'json' };
+
+// Static import of every collection file; matched by catalog path at build time.
+const allCollections = import.meta.glob('../../../public/collections/**/*.json', { eager: true, import: 'default' });
+
+export function getStaticPaths() {
+  return catalogData.collections.map((entry) => ({ params: { id: entry.id } }));
+}
+
+const entry = catalogData.collections.find((c) => c.id === Astro.params.id)!;
+const moduleKey = Object.keys(allCollections).find((key) => key.endsWith('/' + entry.path));
+const collection = moduleKey
+  ? (allCollections[moduleKey] as { format: string; schemaVersion: number; name: string; description?: string; stations: Record<string, string | string[]>[] })
+  : undefined;
+if (!collection) throw new Error(`Collection file missing for ${entry.id}`);
+const downloadUrl = new URL(import.meta.env.BASE_URL + '/collections/' + entry.path, Astro.site).toString();
+---
+
+<Base title={entry.name} description={entry.description} crumbs={[['Home', import.meta.env.BASE_URL + '/'], ['Collections', import.meta.env.BASE_URL + '/collections/']]}>
+  <h1>{collection.name}</h1>
+  <p style="color:var(--text-2)">{collection.description}</p>
+  <p>
+    <span class="pill ok">{collection.stations.length} stations</span>
+    <span class="pill">schema v{collection.schemaVersion}</span>
+    <span class="pill">collection v{entry.collectionVersion}</span>
+    <span class="pill">source: app catalog</span>
+  </p>
+
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin:1rem 0">
+    <a class="btn gold" href={downloadUrl} download>Download JSON</a>
+    <button class="btn secondary" id="c-copy-url">Copy link</button>
+    <button class="btn secondary" id="c-qr">Show QR code</button>
+  </div>
+  <div id="c-qr-box" hidden style="margin:0.5rem 0">
+    <canvas id="c-qr-canvas" width="220" height="220" style="background:#fff;border-radius:8px;padding:8px" aria-label="QR code linking to this collection"></canvas>
+    <p style="color:var(--text-2);font-size:0.85rem">The QR code contains only the public URL of this collection.</p>
+  </div>
+
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Station</th><th>ID</th><th>Streams</th><th>Metadata endpoints</th><th>Accent</th></tr></thead>
+      <tbody>
+        {collection.stations.map((station) => (
+          <tr>
+            <td><strong>{station.flag} {station.name}</strong></td>
+            <td><code>{station.id}</code></td>
+            <td>{[station.mp3URL ? 'MP3' : null, station.aacURL ? 'AAC' : null].filter(Boolean).join(' · ')}</td>
+            <td>{station.metadataURLs?.length ?? 0}</td>
+            <td><span style="display:inline-block;width:1.1rem;height:1.1rem;border-radius:3px;vertical-align:middle;background:{station.accentHex}"></span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p style="color:var(--text-2);font-size:0.9rem">
+    Station data is sourced from the Rock FM built-in catalog. Stream availability is not
+    continuously verified — use the Stream Tester or the app itself to check a station.
+  </p>
+
+  <script is:inline define:vars={{ downloadUrl }}>
+    document.getElementById('c-copy-url')?.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(downloadUrl);
+    });
+    document.getElementById('c-qr')?.addEventListener('click', async () => {
+      const box = document.getElementById('c-qr-box');
+      if (!box) return;
+      if (!box.hidden) {
+        box.hidden = true;
+        return;
+      }
+      const qrcode = (await import('qrcode-generator')).default;
+      const qr = qrcode(0, 'M');
+      qr.addData(downloadUrl);
+      qr.make();
+      const canvas = document.getElementById('c-qr-canvas');
+      const context = canvas?.getContext('2d');
+      if (!canvas || !context) return;
+      const count = qr.getModuleCount();
+      const scale = Math.floor(204 / count);
+      const offset = (220 - scale * count) / 2;
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, 220, 220);
+      context.fillStyle = '#111';
+      for (let row = 0; row < count; row++) {
+        for (let column = 0; column < count; column++) {
+          if (qr.isDark(row, column)) {
+            context.fillRect(offset + column * scale, offset + row * scale, scale, scale);
+          }
+        }
+      }
+      box.hidden = false;
+    });
+  </script>
+</Base>

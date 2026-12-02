@@ -1,0 +1,47 @@
+{
+  "format": "rockfm-stations",
+  "schemaVersion": 1,
+  "name": "Heavy Metal",
+  "description": "Metal-focused streams from the Rock FM built-in catalog.",
+  "stations": [
+    {
+      "id": "rametal",
+      "name": "Rock Antenne Heavy Metal",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.rockantenne.de/",
+      "playlistURL": "https://www.rockantenne.de/",
+      "mp3URL": "https://stream.rockantenne.de/heavy-metal/stream/mp3",
+      "aacURL": "https://stream.rockantenne.de/heavy-metal/stream/aacp",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/rockantenneheavymetal/playlist/?lang=en",
+      "accentHex": "#388aff"
+    },
+    {
+      "id": "bobmetal",
+      "name": "Radio BOB! Metal",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.radiobob.de/",
+      "playlistURL": "https://www.radiobob.de/",
+      "mp3URL": "https://streams.radiobob.de/bob-metal/mp3-128/streams.radiobob.de/",
+      "aacURL": "https://streams.radiobob.de/bob-metal/aac-64/streams.radiobob.de/",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/radiobobmetal/playlist/?lang=en",
+      "accentHex": "#ff801f"
+    },
+    {
+      "id": "metal",
+      "name": "SomaFM Metal Detector",
+      "flag": "🇺🇸",
+      "countryCode": "US",
+      "website": "https://somafm.com/metal/",
+      "playlistURL": "https://somafm.com/metal/",
+      "mp3URL": "https://ice5.somafm.com/metal-128-mp3",
+      "aacURL": "https://ice5.somafm.com/metal-64-aac",
+      "metadataURLs": [
+        "https://somafm.com/metal/songhistory.html"
+      ],
+      "fallbackPlaylist": "https://onlineradiobox.com/us/somafmmetaldetector/playlist/?lang=en",
+      "accentHex": "#bb80ff"
+    }
+  ]
+}

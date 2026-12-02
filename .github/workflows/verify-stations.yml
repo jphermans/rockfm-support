@@ -1,0 +1,37 @@
+name: Verify public stations
+
+# Optional scheduled endpoint-reachability check. This is NOT a runtime
+# backend: it produces a static report (public/station-health.json) via PR.
+# A failed check never removes a station and never blocks the website.
+
+on:
+  schedule:
+    - cron: '17 5 * * 1' # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (locked)
+        run: npm ci
+
+      - name: Validate collections first
+        run: npm run validate:collections
+
+      - name: Verify endpoint reachability (conservative HEAD checks)
+        run: npm run verify:stations
+
+      - name: Summarize
+        run: |
+          node -e "const r=require('./public/station-health.json'); console.log('Reachable:', r.total-r.failed, '/', r.total); if (r.failed>0) console.log('Failed:', r.failed, '(reported only — stations stay)');"

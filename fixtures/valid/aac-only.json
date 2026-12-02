@@ -1,0 +1,15 @@
+{
+  "format": "rockfm-stations",
+  "schemaVersion": 1,
+  "name": "AAC Only",
+  "stations": [
+    {
+      "id": "custom-fixture-aac",
+      "name": "Fixture AAC Station",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "aacURL": "https://stream.example.com/live.aac",
+      "accentHex": "#388AFF"
+    }
+  ]
+}

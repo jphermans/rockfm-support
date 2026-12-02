@@ -1,0 +1,19 @@
+{
+  "format": "rockfm-stations",
+  "schemaVersion": 1,
+  "name": "French Rock",
+  "description": "French rock radio from the Rock FM built-in catalog.",
+  "stations": [
+    {
+      "id": "fiprock",
+      "name": "FIP Rock",
+      "flag": "🇫🇷",
+      "countryCode": "FR",
+      "website": "https://www.radiofrance.fr/fip/radio-rock",
+      "playlistURL": "https://www.radiofrance.fr/fip/radio-rock",
+      "mp3URL": "https://icecast.radiofrance.fr/fiprock-midfi.mp3",
+      "fallbackPlaylist": "https://onlineradiobox.com/fr/fiprock/playlist/?lang=en",
+      "accentHex": "#ef78ac"
+    }
+  ]
+}

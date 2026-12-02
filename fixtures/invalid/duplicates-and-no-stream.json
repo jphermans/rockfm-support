@@ -1,0 +1,28 @@
+{
+  "format": "rockfm-stations",
+  "schemaVersion": 1,
+  "name": "Invalid: duplicates and missing stream",
+  "stations": [
+    {
+      "id": "custom-dup",
+      "name": "First",
+      "flag": "🇧🇪",
+      "mp3URL": "https://a.example.com/live.mp3",
+      "accentHex": "#FF4545"
+    },
+    {
+      "id": "custom-dup",
+      "name": "Second",
+      "flag": "🇧🇪",
+      "mp3URL": "https://b.example.com/live.mp3",
+      "accentHex": "#FF4545"
+    },
+    {
+      "id": "custom-nostream",
+      "name": "No Stream",
+      "flag": "🇫🇷",
+      "countryCode": "FR",
+      "accentHex": "#EF78AC"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import JSONWorkbench from '../../components/JSONWorkbench.astro';
+---
+
+<Base title="JSON Validator" description="Validate Rock FM station collections against the shared schema." crumbs={[['Home', import.meta.env.BASE_URL + '/'], ['Station Hub', import.meta.env.BASE_URL + '/station-hub/']]}>
+  <h1>JSON Validator</h1>
+  <JSONWorkbench mode="validator" />
+</Base>

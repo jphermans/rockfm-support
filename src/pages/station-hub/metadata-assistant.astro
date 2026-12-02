@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import MetadataAssistant from '../../components/MetadataAssistant.astro';
+---
+
+<Base title="Metadata Assistant" description="Configure and preview now-playing metadata endpoints." crumbs={[['Home', import.meta.env.BASE_URL + '/'], ['Station Hub', import.meta.env.BASE_URL + '/station-hub/']]}>
+  <h1>Metadata Assistant</h1>
+  <MetadataAssistant />
+</Base>

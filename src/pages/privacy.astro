@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Privacy policy" description="Rock FM support site privacy policy.">
+  <h1>Privacy policy</h1>
+  <p style="color:var(--gold)">Last updated: December 2026 · Operated by the Rock FM maintainer (legal identity: <em>to be completed before any commercial release</em>).</p>
+
+  <h2>What stays on your device</h2>
+  <ul>
+    <li>Station drafts, collection builder data, theme and language preferences — stored in your browser's local storage, never transmitted.</li>
+    <li>Generated JSON files — downloaded to your device only.</li>
+  </ul>
+
+  <h2>What leaves your browser — only when you act</h2>
+  <ul>
+    <li><strong>Radio Discovery</strong> searches go directly from your browser to the public Radio Browser API; your IP address is visible to those servers.</li>
+    <li><strong>Stream Tester</strong> previews connect your browser directly to the station's stream server.</li>
+    <li><strong>Metadata Assistant</strong> previews fetch the endpoint you entered, directly from your browser.</li>
+    <li>Station logos/images referenced by remote URLs are loaded from their origin when shown.</li>
+  </ul>
+  <p>No request happens without your explicit action. We never initiate background requests to these services.</p>
+
+  <h2>Hosting and analytics</h2>
+  <ul>
+    <li>This site is hosted on GitHub Pages. GitHub processes standard request logs (IP address, user agent) for delivery and abuse protection.</li>
+    <li>No advertising, no analytics, no tracking cookies, no third-party scripts beyond the services above.</li>
+  </ul>
+
+  <h2>Data deletion</h2>
+  <p>Clear this site's data in your browser settings (or use the Collection Builder's "Clear local draft") — everything we store is gone.</p>
+
+  <h2>Contact</h2>
+  <p>Privacy questions: open an issue on the <a href="https://github.com/jphermans/rockfm-support" rel="noopener">repository</a>. Do not post personal data in issues.</p>
+</Base>

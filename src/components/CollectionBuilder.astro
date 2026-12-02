@@ -1,0 +1,390 @@
+---
+/**
+ * Collection Builder island: manage a multi-station collection locally
+ * (LocalStorage draft), import/merge, reorder, filter, export validated.
+ * Private by default — nothing is uploaded anywhere.
+ */
+---
+
+<section class="panel" id="builder">
+  <h2>🎚 Collection Builder</h2>
+  <p style="color:var(--text-2)">
+    Your draft is saved in this browser only. Export a JSON file when you are ready —
+    it is never published automatically.
+  </p>
+
+  <div class="grid two">
+    <div>
+      <label for="b-name">Collection name</label>
+      <input id="b-name" maxlength="100" placeholder="My Rock Stations" />
+      <label for="b-description">Description</label>
+      <input id="b-description" maxlength="500" placeholder="Personal radio station collection" />
+    </div>
+    <div>
+      <label for="b-search">Search</label>
+      <input id="b-search" placeholder="Filter by name, id, country…" />
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem">
+        <select id="b-filter-country" aria-label="Filter by country" style="width:auto">
+          <option value="">All countries</option>
+        </select>
+        <select id="b-filter-codec" aria-label="Filter by codec" style="width:auto">
+          <option value="">All codecs</option>
+          <option value="mp3">Has MP3</option>
+          <option value="aac">Has AAC</option>
+        </select>
+        <select id="b-sort" aria-label="Sort" style="width:auto">
+          <option value="manual">Manual order</option>
+          <option value="name">A → Z</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="b-drop" class="panel" style="margin-top:1rem;border-style:dashed;text-align:center;padding:0.8rem">
+    <strong>Drag &amp; drop</strong> a station JSON file here to import/merge, or
+    <button class="btn secondary" id="b-import" style="margin-left:0.4rem">choose a file…</button>
+    <input type="file" id="b-file" accept="application/json,.json" multiple hidden />
+  </div>
+
+  <div style="overflow-x:auto">
+    <table id="b-table" style="margin-top:1rem">
+      <thead>
+        <tr>
+          <th><input type="checkbox" id="b-select-all" aria-label="Select all stations" /></th>
+          <th>Station</th>
+          <th>ID</th>
+          <th>Streams</th>
+          <th>Color</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="b-rows"></tbody>
+    </table>
+  </div>
+
+  <p id="b-stats" role="status" aria-live="polite"></p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.8rem">
+    <button class="btn gold" id="b-export">Export collection JSON</button>
+    <button class="btn secondary" id="b-export-selected">Export selected only</button>
+    <button class="btn secondary" id="b-share">Share file…</button>
+    <button class="btn secondary" id="b-duplicate-selected">Duplicate selected</button>
+    <button class="btn secondary" id="b-delete-selected" style="border-color:var(--err)">Delete selected…</button>
+    <button class="btn secondary" id="b-clear-local" style="border-color:var(--err)">Clear local draft…</button>
+  </div>
+  <p id="b-status" role="status" aria-live="polite" style="min-height:1.4em;font-size:0.9rem;color:var(--text-2)"></p>
+</section>
+
+<script>
+  import { FORMAT_ID, SCHEMA_VERSION, LIMITS, type Station, type StationCollection } from '../models/station.js';
+  import { validateCollectionText } from '../services/StationValidation.js';
+  import { importStationJson, serialize, downloadJson, collectionFilename, shareJsonFile } from '../services/ImportExport.js';
+  import { saveDraft, loadDraft, clearDraft, QuotaError } from '../services/Storage.js';
+
+  const el = {
+    name: document.getElementById('b-name') as HTMLInputElement,
+    description: document.getElementById('b-description') as HTMLInputElement,
+    search: document.getElementById('b-search') as HTMLInputElement,
+    country: document.getElementById('b-filter-country') as HTMLSelectElement,
+    codec: document.getElementById('b-filter-codec') as HTMLSelectElement,
+    sort: document.getElementById('b-sort') as HTMLSelectElement,
+    drop: document.getElementById('b-drop') as HTMLElement,
+    file: document.getElementById('b-file') as HTMLInputElement,
+    rows: document.getElementById('b-rows') as HTMLTableSectionElement,
+    stats: document.getElementById('b-stats') as HTMLElement,
+    status: document.getElementById('b-status') as HTMLElement,
+    selectAll: document.getElementById('b-select-all') as HTMLInputElement,
+  };
+  const buttons = {
+    export: document.getElementById('b-export') as HTMLButtonElement,
+    exportSelected: document.getElementById('b-export-selected') as HTMLButtonElement,
+    share: document.getElementById('b-share') as HTMLButtonElement,
+    duplicate: document.getElementById('b-duplicate-selected') as HTMLButtonElement,
+    delete: document.getElementById('b-delete-selected') as HTMLButtonElement,
+    clear: document.getElementById('b-clear-local') as HTMLButtonElement,
+  };
+
+  let collection: StationCollection = loadDraft() ?? {
+    format: FORMAT_ID,
+    schemaVersion: SCHEMA_VERSION as 1,
+    name: 'My Rock Stations',
+    description: 'Personal radio station collection',
+    stations: [],
+  };
+
+  function persist(): void {
+    try {
+      saveDraft(collection);
+    } catch (error) {
+      status(error instanceof QuotaError ? error.message : `Could not save locally: ${(error as Error).message}`, 'err');
+    }
+  }
+
+  function status(message: string, kind: 'ok' | 'err' | 'warn' = 'ok'): void {
+    el.status.textContent = message;
+    el.status.style.color = kind === 'ok' ? 'var(--text-2)' : kind === 'warn' ? 'var(--warn)' : 'var(--err)';
+  }
+
+  function currentView(): Station[] {
+    const query = el.search.value.trim().toLowerCase();
+    const country = el.country.value;
+    const codec = el.codec.value;
+    let list = collection.stations.filter((s) => {
+      if (query && !`${s.name} ${s.id} ${s.countryCode ?? ''}`.toLowerCase().includes(query)) return false;
+      if (country && (s.countryCode ?? '') !== country) return false;
+      if (codec === 'mp3' && !s.mp3URL) return false;
+      if (codec === 'aac' && !s.aacURL) return false;
+      return true;
+    });
+    if (el.sort.value === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    return list;
+  }
+
+  function render(): void {
+    el.name.value = collection.name;
+    el.description.value = collection.description ?? '';
+    const countries = new Set(collection.stations.map((s) => s.countryCode).filter(Boolean));
+    const previous = el.country.value;
+    el.country.innerHTML = '<option value="">All countries</option>';
+    for (const code of [...countries].sort()) {
+      const option = document.createElement('option');
+      option.value = code as string;
+      option.textContent = code as string;
+      el.country.append(option);
+    }
+    el.country.value = previous;
+
+    el.rows.innerHTML = '';
+    for (const station of currentView()) {
+      el.rows.append(row(station));
+    }
+    const countries2 = [...new Set(collection.stations.map((s) => s.countryCode ?? '—'))];
+    el.stats.textContent =
+      collection.stations.length === 0
+        ? 'Empty collection — add stations with the Station Generator or import a JSON file.'
+        : `${collection.stations.length} stations · ${collection.stations.filter((s) => s.mp3URL).length} MP3 · ${collection.stations.filter((s) => s.aacURL).length} AAC · ${countries2.length} countries`;
+  }
+
+  function row(station: Station): HTMLTableRowElement {
+    const tr = document.createElement('tr');
+    tr.dataset.id = station.id;
+
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.dataset.id = station.id;
+    check.setAttribute('aria-label', `Select ${station.name}`);
+    const c1 = document.createElement('td');
+    c1.append(check);
+
+    const c2 = document.createElement('td');
+    c2.innerHTML = `<strong>${escapeHtml(station.flag ?? '')} ${escapeHtml(station.name)}</strong>`;
+
+    const c3 = document.createElement('td');
+    c3.innerHTML = `<code>${escapeHtml(station.id)}</code>`;
+
+    const c4 = document.createElement('td');
+    c4.textContent = [station.mp3URL ? 'MP3' : null, station.aacURL ? 'AAC' : null].filter(Boolean).join(' · ');
+
+    const c5 = document.createElement('td');
+    const chip = document.createElement('span');
+    chip.style.display = 'inline-block';
+    chip.style.width = '1.2rem';
+    chip.style.height = '1.2rem';
+    chip.style.borderRadius = '4px';
+    chip.style.background = station.accentHex;
+    chip.setAttribute('aria-label', `Accent ${station.accentHex}`);
+    c5.append(chip);
+
+    const c6 = document.createElement('td');
+    const up = actionButton('↑', `Move ${station.name} up`, () => move(station.id, -1));
+    const down = actionButton('↓', `Move ${station.name} down`, () => move(station.id, +1));
+    const edit = actionButton('Edit', `Edit ${station.name}`, () => {
+      localStorage.setItem('rockfm.editTarget', station.id);
+      location.assign(import.meta.env.BASE_URL + '/station-hub/generator/');
+    });
+    const dup = actionButton('⧉', `Duplicate ${station.name}`, () => duplicate(station.id));
+    const del = actionButton('✕', `Remove ${station.name}`, () => remove(station.id));
+    c6.append(up, down, edit, dup, del);
+
+    tr.append(c1, c2, c3, c4, c5, c6);
+    return tr;
+  }
+
+  function actionButton(label: string, aria: string, onClick: () => void): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.className = 'btn secondary';
+    button.style.cssText = 'padding:0.2rem 0.5rem;margin-right:0.25rem;font-size:0.85rem';
+    button.textContent = label;
+    button.setAttribute('aria-label', aria);
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  function escapeHtml(value: string): string {
+    const div = document.createElement('div');
+    div.textContent = value;
+    return div.innerHTML;
+  }
+
+  function move(id: string, delta: number): void {
+    const index = collection.stations.findIndex((s) => s.id === id);
+    const target = index + delta;
+    if (index < 0 || target < 0 || target >= collection.stations.length) return;
+    const a = collection.stations[index];
+    const b = collection.stations[target];
+    if (!a || !b) return;
+    collection.stations[index] = b;
+    collection.stations[target] = a;
+    persist();
+    render();
+  }
+
+  function duplicate(id: string): void {
+    const index = collection.stations.findIndex((s) => s.id === id);
+    if (index < 0) return;
+    const source = collection.stations[index];
+    if (source === undefined) return;
+    let copyId = `${source.id}-copy`;
+    let n = 2;
+    while (collection.stations.some((s) => s.id === copyId)) copyId = `${source.id}-copy${n++}`;
+    const copy: Station = { ...source, id: copyId, name: `${source.name} (copy)` };
+    collection.stations.splice(index + 1, 0, copy);
+    persist();
+    render();
+    status(`Duplicated as "${copy.name}".`);
+  }
+
+  function remove(id: string): void {
+    collection.stations = collection.stations.filter((s) => s.id !== id);
+    persist();
+    render();
+    status('Station removed.');
+  }
+
+  function selectedStations(): Station[] {
+    return [...el.rows.querySelectorAll<HTMLInputElement>('input[type=checkbox]:checked')]
+      .map((input) => collection.stations.find((s) => s.id === input.dataset.id))
+      .filter((s): s is Station => Boolean(s));
+  }
+
+  function exportCollection(stations: Station[], filename: string): void {
+    const doc: StationCollection = { ...collection, stations };
+    const result = validateCollectionText(serialize(doc));
+    const errors = result.issues.filter((i) => i.severity === 'error');
+    if (errors.length > 0) {
+      status(`Cannot export a validated collection: ${errors[0]?.message} Fix the issues first (or use the JSON Editor to download raw, unvalidated JSON for debugging).`, 'err');
+      return;
+    }
+    downloadJson(filename, serialize(doc));
+    status('Downloaded a validated collection — import it in Rock FM.', 'ok');
+  }
+
+  async function importFiles(files: FileList | File[]): Promise<void> {
+    for (const file of Array.from(files)) {
+      if (file.size > LIMITS.maxImportBytes) {
+        status(`${file.name}: file too large.`, 'err');
+        continue;
+      }
+      const text = await file.text();
+      const outcome = importStationJson(text);
+      if (outcome.kind === 'error') {
+        status(`${file.name}: ${outcome.message}`, 'err');
+        continue;
+      }
+      let added = 0;
+      let skipped = 0;
+      for (const station of outcome.collection.stations) {
+        if (collection.stations.some((s) => s.id === station.id)) {
+          skipped++;
+          continue;
+        }
+        if (collection.stations.length >= LIMITS.maxStationsPerCollection) break;
+        collection.stations.push(station);
+        added++;
+      }
+      status(`${file.name}: added ${added}, skipped ${skipped} duplicate(s). ${outcome.note ?? ''}`, added > 0 ? 'ok' : 'warn');
+    }
+    persist();
+    render();
+  }
+
+  // Wiring.
+  el.name.addEventListener('input', () => {
+    collection.name = el.name.value.trim() || 'My Rock Stations';
+    persist();
+  });
+  el.description.addEventListener('input', () => {
+    collection.description = el.description.value.trim() || undefined;
+    persist();
+  });
+  for (const filter of [el.search, el.country, el.codec, el.sort] as HTMLElement[]) {
+    filter.addEventListener('input', render);
+    filter.addEventListener('change', render);
+  }
+  el.selectAll.addEventListener('change', () => {
+    for (const box of el.rows.querySelectorAll<HTMLInputElement>('input[type=checkbox]')) {
+      box.checked = el.selectAll.checked;
+    }
+  });
+  document.getElementById('b-import')?.addEventListener('click', () => el.file.click());
+  el.file.addEventListener('change', () => {
+    if (el.file.files) void importFiles(el.file.files);
+    el.file.value = '';
+  });
+  for (const eventName of ['dragenter', 'dragover'] as const) {
+    el.drop.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      el.drop.style.borderColor = 'var(--gold)';
+    });
+  }
+  for (const eventName of ['dragleave', 'drop'] as const) {
+    el.drop.addEventListener(eventName, () => {
+      el.drop.style.borderColor = '';
+    });
+  }
+  el.drop.addEventListener('drop', (event) => {
+    event.preventDefault();
+    const files = event.dataTransfer?.files;
+    if (files && files.length > 0) void importFiles(files);
+  });
+
+  buttons.export.addEventListener('click', () => exportCollection(collection.stations, collectionFilename(collection)));
+  buttons.exportSelected.addEventListener('click', () => {
+    const selected = selectedStations();
+    if (selected.length === 0) {
+      status('No stations selected.', 'warn');
+      return;
+    }
+    exportCollection(selected, collectionFilename({ ...collection, name: `${collection.name} (selection)` }));
+  });
+  buttons.share.addEventListener('click', async () => {
+    const filename = collectionFilename(collection);
+    const text = serialize(collection);
+    const shared = await shareJsonFile(filename, text);
+    if (!shared) {
+      downloadJson(filename, text);
+      status('Sharing is not supported here — downloaded the file instead.', 'warn');
+    }
+  });
+  buttons.duplicate.addEventListener('click', () => {
+    for (const station of selectedStations()) duplicate(station.id);
+  });
+  buttons.delete.addEventListener('click', () => {
+    const selected = selectedStations();
+    if (selected.length === 0) {
+      status('No stations selected.', 'warn');
+      return;
+    }
+    if (!confirm(`Delete ${selected.length} station(s) from the local collection? This cannot be undone.`)) return;
+    for (const station of selected) remove(station.id);
+  });
+  buttons.clear.addEventListener('click', () => {
+    if (!confirm('Clear the locally stored draft collection? Export it first if you want to keep it.')) return;
+    clearDraft();
+    collection = { format: FORMAT_ID, schemaVersion: SCHEMA_VERSION as 1, name: 'My Rock Stations', stations: [] };
+    render();
+    status('Local draft cleared.');
+  });
+
+  render();
+</script>

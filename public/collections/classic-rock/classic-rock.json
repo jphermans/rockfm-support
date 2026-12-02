@@ -1,0 +1,42 @@
+{
+  "format": "rockfm-stations",
+  "schemaVersion": 1,
+  "name": "Classic Rock",
+  "description": "Classic rock streams from the Rock FM built-in catalog.",
+  "stations": [
+    {
+      "id": "raclassic",
+      "name": "Rock Antenne Classic Rock",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.rockantenne.de/",
+      "playlistURL": "https://www.rockantenne.de/",
+      "mp3URL": "https://stream.rockantenne.de/classic-perlen/stream/mp3",
+      "aacURL": "https://stream.rockantenne.de/classic-perlen/stream/aacp",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/rockantenneclassicperlen/playlist/?lang=en",
+      "accentHex": "#388aff"
+    },
+    {
+      "id": "bobclassic",
+      "name": "Radio BOB! Classic Rock",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.radiobob.de/",
+      "playlistURL": "https://www.radiobob.de/",
+      "mp3URL": "https://streams.radiobob.de/bob-classicrock/mp3-128/streams.radiobob.de/",
+      "aacURL": "https://streams.radiobob.de/bob-classicrock/aac-64/streams.radiobob.de/",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/radiobobclassicrock/playlist/?lang=en",
+      "accentHex": "#ff801f"
+    },
+    {
+      "id": "rprock",
+      "name": "Radio Paradise Rock Mix",
+      "flag": "🇺🇸",
+      "countryCode": "US",
+      "website": "https://radioparadise.com/",
+      "playlistURL": "https://radioparadise.com/",
+      "mp3URL": "https://stream.radioparadise.com/rock-192",
+      "accentHex": "#62c89b"
+    }
+  ]
+}

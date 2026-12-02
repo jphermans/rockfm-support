@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Support" description="Rock FM support: FAQ, troubleshooting, bug reports and feature requests." crumbs={[['Home', import.meta.env.BASE_URL + '/']]}>
+  <h1>Support</h1>
+  <div class="grid two">
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/support/faq/'}>FAQ</a></h3><p>Short answers to the common questions.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/support/troubleshooting/'}>Troubleshooting</a></h3><p>Structured guides per problem: causes, steps, expected results, limits.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/support/bug-report/'}>Bug report generator</a></h3><p>Build a Markdown report locally, then submit it on GitHub.</p></div>
+    <div class="panel"><h3><a href={import.meta.env.BASE_URL + '/support/feature-request/'}>Feature request generator</a></h3><p>Same idea, for ideas.</p></div>
+  </div>
+  <h2 style="margin-top:1.5rem">Community</h2>
+  <p>
+    Issues, discussions and station contributions happen on
+    <a href="https://github.com/jphermans/rockfm-support" rel="noopener">GitHub</a>.
+    Browsing this site and generating reports never requires an account; submitting
+    to GitHub does.
+  </p>
+</Base>

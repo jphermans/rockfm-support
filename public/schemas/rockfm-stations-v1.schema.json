@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jphermans.github.io/rockfm-support/schemas/rockfm-stations-v1.schema.json",
+  "title": "Rock FM Station Collection v1",
+  "description": "Rock FM shared station exchange format v1. The station object mirrors the native SwiftUI Station wire model (StationCatalog.WireStation, catalog format rockfm-stations-1) one-to-one, so website exports decode with the native JSONDecoder without adapters.",
+  "type": "object",
+  "required": ["format", "schemaVersion", "stations"],
+  "additionalProperties": true,
+  "properties": {
+    "format": { "const": "rockfm-stations" },
+    "schemaVersion": { "const": 1 },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Human-readable collection name."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Optional collection description."
+    },
+    "stations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": { "$ref": "#/$defs/station" }
+    }
+  },
+  "$defs": {
+    "station": {
+      "type": "object",
+      "required": ["id", "name", "flag", "accentHex"],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,48}$",
+          "description": "Stable station identifier. Lowercase letters, digits, hyphens."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Station display name."
+        },
+        "flag": {
+          "type": "string",
+          "maxLength": 8,
+          "description": "Flag emoji shown next to the station."
+        },
+        "countryCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "description": "ISO 3166-1 alpha-2 country code (optional)."
+        },
+        "website": {
+          "$ref": "#/$defs/httpUrl",
+          "description": "Official station website (optional)."
+        },
+        "playlistURL": {
+          "$ref": "#/$defs/httpUrl",
+          "description": "Playlist page used for scraping recent tracks (optional)."
+        },
+        "mp3URL": {
+          "$ref": "#/$defs/httpUrl",
+          "description": "MP3 stream URL. At least one of mp3URL/aacURL is required."
+        },
+        "aacURL": {
+          "$ref": "#/$defs/httpUrl",
+          "description": "AAC stream URL (optional; required when mp3URL is absent)."
+        },
+        "metadataURLs": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/httpUrl" },
+          "description": "Icecast status-json.xsl / Shoutcast stats?json=1 style metadata endpoints, tried in order."
+        },
+        "fallbackPlaylist": {
+          "$ref": "#/$defs/httpUrl",
+          "description": "Fallback playlist URL (onlineradiobox.com style) when direct metadata fails."
+        },
+        "accentHex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Accent color as #RRGGBB."
+        }
+      }
+    },
+    "httpUrl": {
+      "type": "string",
+      "pattern": "^https?://[\\w.-]+(:\\d+)?(/.*)?$",
+      "maxLength": 500,
+      "description": "HTTP or HTTPS URL. javascript:, data: and file: schemes are rejected."
+    }
+  }
+}

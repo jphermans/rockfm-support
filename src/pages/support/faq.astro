@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+const entries = (await getCollection('faq')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
+---
+
+<Base title="FAQ" description="Frequently asked questions about Rock FM." crumbs={[['Home', import.meta.env.BASE_URL + '/'], ['Support', import.meta.env.BASE_URL + '/support/']]}>
+  <h1>FAQ</h1>
+  {rendered.map(({ entry, Content }) => (
+    <section class="panel" style="margin-bottom:1rem" id={entry.id}>
+      <h2>{entry.data.question}</h2>
+      <Content />
+    </section>
+  ))}
+</Base>

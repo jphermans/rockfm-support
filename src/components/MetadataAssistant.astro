@@ -1,0 +1,119 @@
+---
+/**
+ * Metadata Assistant island: configure and optionally preview a metadata
+ * endpoint for a station. Providers are the ones the native app actually
+ * implements (docs/SOURCE_ANALYSIS.md). Raw responses render as TEXT
+ * only — never HTML.
+ */
+import { METADATA_PROVIDER_IDS, PROVIDER_HINTS, type MetadataProviderId } from '../models/station.js';
+---
+
+<section class="panel" id="metadata-assistant" data-hints={JSON.stringify(PROVIDER_HINTS)}>
+  <h2>🛠 Metadata Assistant</h2>
+  <p style="color:var(--text-2)">
+    Configure the “now playing” source for a station. Only provider styles the Rock FM app
+    implements today are listed. A browser preview is optional — if CORS blocks it, you can
+    still save a valid configuration (the app is not bound by browser CORS).
+  </p>
+
+  <div class="grid two">
+    <div>
+      <label for="m-provider">Metadata provider</label>
+      <select id="m-provider">
+        {METADATA_PROVIDER_IDS.map((id) => <option value={id}>{id}</option>)}
+      </select>
+      <p id="m-hint" style="font-size:0.85rem;color:var(--gold);min-height:2.4em"></p>
+      <label for="m-url">Metadata endpoint URL</label>
+      <input id="m-url" type="url" placeholder="https://stream.example.com/status-json.xsl" />
+      <div style="display:flex;gap:0.5rem;margin-top:0.8rem;flex-wrap:wrap">
+        <button class="btn" id="m-preview">Preview endpoint</button>
+        <button class="btn secondary" id="m-cancel" disabled>Cancel</button>
+      </div>
+      <p id="m-result" role="status" aria-live="polite" style="min-height:1.4em"></p>
+      <p id="m-last-ok" style="font-size:0.8rem;color:var(--text-2)"></p>
+    </div>
+    <div>
+      <label for="m-raw">Response (rendered as text, never HTML)</label>
+      <textarea id="m-raw" class="code" rows="12" readonly aria-label="Raw metadata response"></textarea>
+      <p id="m-parsed" style="font-size:0.9rem"></p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:1rem">Station snippet</h3>
+  <pre><code id="m-snippet"></code></pre>
+</section>
+
+<script>
+  import { previewMetadata } from '../services/MetadataPreview.js';
+  import { isSafeHttpUrl } from '../services/StationValidation.js';
+
+  const el = {
+    provider: document.getElementById('m-provider') as HTMLSelectElement,
+    hint: document.getElementById('m-hint') as HTMLElement,
+    url: document.getElementById('m-url') as HTMLInputElement,
+    preview: document.getElementById('m-preview') as HTMLButtonElement,
+    cancel: document.getElementById('m-cancel') as HTMLButtonElement,
+    result: document.getElementById('m-result') as HTMLElement,
+    lastOk: document.getElementById('m-last-ok') as HTMLElement,
+    raw: document.getElementById('m-raw') as HTMLTextAreaElement,
+    parsed: document.getElementById('m-parsed') as HTMLElement,
+    snippet: document.getElementById('m-snippet') as HTMLElement,
+  };
+
+  const hintMap: Record<string, string> = JSON.parse(
+    document.getElementById('metadata-assistant')?.dataset['hints'] ?? '{}',
+  );
+
+  let lastSuccess: Date | null = null;
+  let controller: AbortController | null = null;
+
+  function updateHint(): void {
+    el.hint.textContent = hintMap[el.provider.value] ?? '';
+    updateSnippet();
+  }
+
+  function updateSnippet(): void {
+    const provider = el.provider.value;
+    const url = el.url.value.trim();
+    const needsUrl = provider !== 'icy-title' && provider !== 'radio-paradise' && provider !== 'somafm' && provider !== 'kexp' && provider !== 'fip-rock' && provider !== 'rockfm-playlist';
+    const lines = ['{', '  "id": "custom-example-rock",', '  "name": "Example Rock Radio",', '  "flag": "🇧🇪",', '  "mp3URL": "https://stream.example.com/live.mp3",'];
+    if (needsUrl && url) lines.push(`  "metadataURLs": ["${url}"],`);
+    lines.push('  "accentHex": "#FF4545"', '}');
+    el.snippet.textContent = lines.join('\n');
+  }
+
+  el.provider.addEventListener('change', updateHint);
+  el.url.addEventListener('input', updateSnippet);
+
+  el.preview.addEventListener('click', async () => {
+    const url = el.url.value.trim();
+    if (!isSafeHttpUrl(url)) {
+      el.result.textContent = 'Enter a valid http(s) URL first.';
+      el.result.style.color = 'var(--err)';
+      return;
+    }
+    controller?.abort();
+    controller = new AbortController();
+    el.cancel.disabled = false;
+    el.result.textContent = 'Fetching… (this sends your IP address to the endpoint)';
+    el.result.style.color = 'var(--text-2)';
+    const result = await previewMetadata(url, controller.signal);
+    el.cancel.disabled = true;
+    el.raw.value = result.rawText ?? '(no body)';
+    el.parsed.textContent = result.parsedTrack
+      ? `Parsed track: ${result.parsedTrack}`
+      : 'No "Artist - Title" shape recognized in this response.';
+    el.result.textContent = result.message;
+    el.result.style.color = result.ok ? 'var(--ok)' : 'var(--warn)';
+    if (result.ok) {
+      lastSuccess = new Date();
+      el.lastOk.textContent = `Last successful request: ${lastSuccess.toISOString()}`;
+    }
+  });
+  el.cancel.addEventListener('click', () => {
+    controller?.abort();
+    el.cancel.disabled = true;
+  });
+
+  updateHint();
+</script>

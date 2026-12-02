@@ -1,0 +1,15 @@
+{
+  "format": "rockfm-stations",
+  "schemaVersion": 1,
+  "name": "Invalid: bad URL scheme, country, color",
+  "stations": [
+    {
+      "id": "custom-bad",
+      "name": "Bad Values",
+      "flag": "📻",
+      "countryCode": "BEL",
+      "mp3URL": "javascript:alert(1)",
+      "accentHex": "#12345"
+    }
+  ]
+}

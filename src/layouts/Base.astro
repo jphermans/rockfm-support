@@ -1,0 +1,134 @@
+---
+import '../styles/global.css';
+import { t, type Locale } from '../i18n/index.js';
+
+interface Props {
+  title: string;
+  description?: string;
+  locale?: Locale;
+  /**Breadcrumb trail: [label, href] pairs. */
+  crumbs?: [string, string][];
+}
+const { title, description, locale = 'en', crumbs = [] } = Astro.props;
+const siteName = 'Rock FM — Support & Station Hub';
+const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
+const desc =
+  description ??
+  'Official support site and station hub for the Rock FM app. Your Radio. Your Stations. Your Sound.';
+---
+
+<!doctype html>
+<html lang={locale} data-theme="heavy-metal">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content="website" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href={import.meta.env.BASE_URL + '/icons/favicon.svg'} type="image/svg+xml" />
+    <link rel="sitemap" href={import.meta.env.BASE_URL + '/sitemap-index.xml'} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="inner">
+        <a class="brand" href={import.meta.env.BASE_URL + '/'}>
+          <span class="bolt">⚡</span><span>Rock FM</span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a href={import.meta.env.BASE_URL + '/'}>{t(locale, 'nav_home')}</a>
+          <a href={import.meta.env.BASE_URL + '/station-hub/'}>{t(locale, 'nav_hub')}</a>
+          <a href={import.meta.env.BASE_URL + '/collections/'}>{t(locale, 'nav_collections')}</a>
+          <a href={import.meta.env.BASE_URL + '/documentation/'}>{t(locale, 'nav_docs')}</a>
+          <a href={import.meta.env.BASE_URL + '/support/'}>{t(locale, 'nav_support')}</a>
+          <a href={import.meta.env.BASE_URL + '/releases/'}>{t(locale, 'nav_releases')}</a>
+          <a href={import.meta.env.BASE_URL + '/privacy/'}>{t(locale, 'nav_privacy')}</a>
+        </nav>
+        <div class="header-tools">
+          <label class="visually-hidden" for="lang-select">{t(locale, 'language_label')}</label>
+          <select id="lang-select" data-pref="lang" aria-label={t(locale, 'language_label')}>
+            <option value="en">EN</option>
+            <option value="nl">NL</option>
+            <option value="de">DE</option>
+            <option value="fr">FR</option>
+          </select>
+          <label class="visually-hidden" for="theme-select">{t(locale, 'theme_label')}</label>
+          <select id="theme-select" data-pref="theme" aria-label={t(locale, 'theme_label')}>
+            <option value="heavy-metal">Heavy Metal</option>
+            <option value="vintage">Vintage</option>
+            <option value="neon">Neon</option>
+            <option value="modern">Modern</option>
+            <option value="classic-hifi">Classic Hi-Fi</option>
+          </select>
+          <a class="btn secondary" href="https://github.com/jphermans/rockfm-support" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    {crumbs.length > 0 && (
+      <nav class="container breadcrumb" aria-label="Breadcrumb">
+        {crumbs.map(([label, href]) => (
+          <>
+            <a href={href}>{label}</a> <span aria-hidden="true">/</span>
+          </>
+        ))}
+        <span aria-current="page">{title}</span>
+      </nav>
+    )}
+
+    <main id="main" class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="vu" role="img" aria-label="Decorative VU meter"></div>
+        <p>Rock FM — Support &amp; Station Hub · {t(locale, 'vu_disclaimer')}</p>
+        <p>
+          Hosted on GitHub Pages ·
+          <a href="https://github.com/jphermans/rockfm-support" rel="noopener">Repository</a> ·
+          <a href={import.meta.env.BASE_URL + '/privacy/'}>Privacy</a> ·
+          <a href={import.meta.env.BASE_URL + '/terms/'}>Terms</a>
+        </p>
+      </div>
+    </footer>
+
+    <style>
+      .visually-hidden {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip: rect(0 0 0 0); white-space: nowrap;
+      }
+    </style>
+
+    <script>
+      // Theme + language persistence. Inline and dependency-free so every
+      // page stays readable and navigable even if heavier scripts fail.
+      (function () {
+        var root = document.documentElement;
+        function pref(key: string): string | null {
+          try { return localStorage.getItem('rockfm.pref.' + key); } catch (e) { return null; }
+        }
+        var theme = pref('theme') || 'heavy-metal';
+        var lang = pref('lang') || 'en';
+        if (root.getAttribute('data-theme') !== theme) root.setAttribute('data-theme', theme);
+        if (root.getAttribute('lang') !== lang) root.setAttribute('lang', lang);
+        var selects = document.querySelectorAll<HTMLSelectElement>('select[data-pref]');
+        selects.forEach(function (select) {
+          select.value = select.dataset.pref === 'theme' ? theme : lang;
+          select.addEventListener('change', function () {
+            try { localStorage.setItem('rockfm.pref.' + (select.dataset.pref ?? ''), select.value); } catch (e) {}
+            if (select.dataset.pref === 'theme') {
+              root.setAttribute('data-theme', select.value);
+            } else {
+              root.setAttribute('lang', select.value);
+              location.reload();
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

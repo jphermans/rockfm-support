@@ -1,0 +1,99 @@
+{
+  "format": "rockfm-collection-catalog",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T05:38:54.879Z",
+  "collections": [
+    {
+      "id": "american-rock",
+      "name": "American Rock",
+      "description": "US rock radio (SomaFM, Radio Paradise, KEXP) from the Rock FM built-in catalog.",
+      "categories": [
+        "Rock",
+        "US"
+      ],
+      "countryCodes": [
+        "US"
+      ],
+      "stationCount": 4,
+      "collectionVersion": 1,
+      "path": "united-states/american-rock.json"
+    },
+    {
+      "id": "belgian-rock",
+      "name": "Belgian Rock",
+      "description": "Rock radio stations from Belgium, curated from the Rock FM built-in catalog.",
+      "categories": [
+        "Rock",
+        "BE"
+      ],
+      "countryCodes": [
+        "BE"
+      ],
+      "stationCount": 3,
+      "collectionVersion": 1,
+      "path": "belgium/belgian-rock.json"
+    },
+    {
+      "id": "classic-rock",
+      "name": "Classic Rock",
+      "description": "Classic rock streams from the Rock FM built-in catalog.",
+      "categories": [
+        "Rock",
+        "International"
+      ],
+      "countryCodes": [
+        "DE",
+        "US"
+      ],
+      "stationCount": 3,
+      "collectionVersion": 1,
+      "path": "classic-rock/classic-rock.json"
+    },
+    {
+      "id": "french-rock",
+      "name": "French Rock",
+      "description": "French rock radio from the Rock FM built-in catalog.",
+      "categories": [
+        "Rock",
+        "FR"
+      ],
+      "countryCodes": [
+        "FR"
+      ],
+      "stationCount": 1,
+      "collectionVersion": 1,
+      "path": "france/french-rock.json"
+    },
+    {
+      "id": "german-rock",
+      "name": "German Rock",
+      "description": "Rock Antenne and Radio BOB! stations from Germany, curated from the Rock FM built-in catalog.",
+      "categories": [
+        "Rock",
+        "DE"
+      ],
+      "countryCodes": [
+        "DE"
+      ],
+      "stationCount": 8,
+      "collectionVersion": 1,
+      "path": "germany/german-rock.json"
+    },
+    {
+      "id": "heavy-metal",
+      "name": "Heavy Metal",
+      "description": "Metal-focused streams from the Rock FM built-in catalog.",
+      "categories": [
+        "Rock",
+        "International"
+      ],
+      "countryCodes": [
+        "DE",
+        "US"
+      ],
+      "stationCount": 3,
+      "collectionVersion": 1,
+      "path": "heavy-metal/heavy-metal.json"
+    }
+  ]
+}

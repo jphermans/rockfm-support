@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import Discovery from '../../components/Discovery.astro';
+---
+
+<Base title="Radio Discovery" description="Search the public Radio Browser database from your browser." crumbs={[['Home', import.meta.env.BASE_URL + '/'], ['Station Hub', import.meta.env.BASE_URL + '/station-hub/']]}>
+  <h1>Radio Discovery</h1>
+  <Discovery />
+</Base>

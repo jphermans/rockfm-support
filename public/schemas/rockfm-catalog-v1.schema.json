@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jphermans.github.io/rockfm-support/schemas/rockfm-catalog-v1.schema.json",
+  "title": "Rock FM Collection Catalog v1",
+  "description": "Machine-readable index of the public station collections. The native app fetches this to discover downloadable collections; collection paths resolve relative to the catalog URL.",
+  "type": "object",
+  "required": ["format", "schemaVersion", "generatedAt", "collections"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "rockfm-collection-catalog" },
+    "schemaVersion": { "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "collections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "categories", "stationCount", "collectionVersion", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,48}$"
+          },
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "description": { "type": "string", "maxLength": 300 },
+          "categories": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "maxLength": 40 }
+          },
+          "countryCodes": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[A-Z]{2}$" }
+          },
+          "stationCount": { "type": "integer", "minimum": 1 },
+          "collectionVersion": { "type": "integer", "minimum": 1 },
+          "path": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*\\.json$",
+            "description": "Relative to the catalog URL. No leading slash, no '..' segments (pattern-enforced)."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "format": "rockfm-stations",
+  "schemaVersion": 1,
+  "name": "German Rock",
+  "description": "Rock Antenne and Radio BOB! stations from Germany, curated from the Rock FM built-in catalog.",
+  "stations": [
+    {
+      "id": "ra",
+      "name": "Rock Antenne",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.rockantenne.de/",
+      "playlistURL": "https://www.rockantenne.de/",
+      "mp3URL": "https://stream.rockantenne.de/rockantenne/stream/mp3",
+      "aacURL": "https://stream.rockantenne.de/rockantenne/stream/aacp",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/rockantenne/playlist/?lang=en",
+      "accentHex": "#388aff"
+    },
+    {
+      "id": "rametal",
+      "name": "Rock Antenne Heavy Metal",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.rockantenne.de/",
+      "playlistURL": "https://www.rockantenne.de/",
+      "mp3URL": "https://stream.rockantenne.de/heavy-metal/stream/mp3",
+      "aacURL": "https://stream.rockantenne.de/heavy-metal/stream/aacp",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/rockantenneheavymetal/playlist/?lang=en",
+      "accentHex": "#388aff"
+    },
+    {
+      "id": "raclassic",
+      "name": "Rock Antenne Classic Rock",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.rockantenne.de/",
+      "playlistURL": "https://www.rockantenne.de/",
+      "mp3URL": "https://stream.rockantenne.de/classic-perlen/stream/mp3",
+      "aacURL": "https://stream.rockantenne.de/classic-perlen/stream/aacp",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/rockantenneclassicperlen/playlist/?lang=en",
+      "accentHex": "#388aff"
+    },
+    {
+      "id": "rahard",
+      "name": "Rock Antenne Hard Rock",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.rockantenne.de/",
+      "playlistURL": "https://www.rockantenne.de/",
+      "mp3URL": "https://stream.rockantenne.de/rock-antenne-hard-rock/stream/mp3",
+      "aacURL": "https://stream.rockantenne.de/rock-antenne-hard-rock/stream/aacp",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/rockantennehardrock/playlist/?lang=en",
+      "accentHex": "#388aff"
+    },
+    {
+      "id": "raalt",
+      "name": "Rock Antenne Alternative",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.rockantenne.de/",
+      "playlistURL": "https://www.rockantenne.de/",
+      "mp3URL": "https://stream.rockantenne.de/alternative/stream/mp3",
+      "aacURL": "https://stream.rockantenne.de/alternative/stream/aacp",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/rockantennealternative/playlist/?lang=en",
+      "accentHex": "#388aff"
+    },
+    {
+      "id": "bob",
+      "name": "Radio BOB!",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.radiobob.de/",
+      "playlistURL": "https://www.radiobob.de/",
+      "mp3URL": "https://streams.radiobob.de/bob-national/mp3-128/streams.radiobob.de/",
+      "aacURL": "https://streams.radiobob.de/bob-national/aac-64/streams.radiobob.de/",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/radiobob/playlist/?lang=en",
+      "accentHex": "#ff801f"
+    },
+    {
+      "id": "bobclassic",
+      "name": "Radio BOB! Classic Rock",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.radiobob.de/",
+      "playlistURL": "https://www.radiobob.de/",
+      "mp3URL": "https://streams.radiobob.de/bob-classicrock/mp3-128/streams.radiobob.de/",
+      "aacURL": "https://streams.radiobob.de/bob-classicrock/aac-64/streams.radiobob.de/",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/radiobobclassicrock/playlist/?lang=en",
+      "accentHex": "#ff801f"
+    },
+    {
+      "id": "bobmetal",
+      "name": "Radio BOB! Metal",
+      "flag": "🇩🇪",
+      "countryCode": "DE",
+      "website": "https://www.radiobob.de/",
+      "playlistURL": "https://www.radiobob.de/",
+      "mp3URL": "https://streams.radiobob.de/bob-metal/mp3-128/streams.radiobob.de/",
+      "aacURL": "https://streams.radiobob.de/bob-metal/aac-64/streams.radiobob.de/",
+      "fallbackPlaylist": "https://onlineradiobox.com/de/radiobobmetal/playlist/?lang=en",
+      "accentHex": "#ff801f"
+    }
+  ]
+}

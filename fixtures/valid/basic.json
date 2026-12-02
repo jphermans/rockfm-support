@@ -1,0 +1,16 @@
+{
+  "format": "rockfm-stations",
+  "schemaVersion": 1,
+  "name": "Valid Example",
+  "description": "Fixture: a minimal valid collection with one MP3-only station.",
+  "stations": [
+    {
+      "id": "custom-fixture-rock",
+      "name": "Fixture Rock Radio",
+      "flag": "🇧🇪",
+      "countryCode": "BE",
+      "mp3URL": "https://stream.example.com/live.mp3",
+      "accentHex": "#FF4545"
+    }
+  ]
+}

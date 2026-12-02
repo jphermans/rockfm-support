@@ -1,0 +1,18 @@
+{
+  "format": "rockfm-backup-1",
+  "created": "2026-12-02T06:00:00Z",
+  "files": {
+    "custom-stations.json": [
+      {
+        "id": "custom-backup-station",
+        "name": "Station From Backup",
+        "flag": "🇧🇪",
+        "countryCode": "BE",
+        "mp3URL": "https://stream.example.com/backup.mp3",
+        "accentHex": "#DDB54D"
+      }
+    ],
+    "favorites.json": ["rockfm"],
+    "appearance-v27.json": { "theme": "vintage" }
+  }
+}

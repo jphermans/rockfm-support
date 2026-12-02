@@ -1,0 +1,153 @@
+---
+/**
+ * JSON Editor + Validator workbench. Modes:
+ *  - 'editor': edit, format, validate, convert legacy, download.
+ *  - 'validator': paste/upload only, validation report, no download.
+ * Imported JSON is parsed, never executed. Raw HTML in metadata is never
+ * rendered as HTML.
+ */
+const { mode = 'editor' } = Astro.props;
+const isEditor = mode === 'editor';
+---
+
+<section class="panel" id="workbench">
+  <h2>{isEditor ? '⌨ JSON Editor' : '✓ JSON Validator'}</h2>
+  <p style="color:var(--text-2)">
+    Paste station JSON, drop a file, or edit it below. Validation runs the shared
+    rockfm-stations-v1 schema plus semantic rules (duplicate ids, stream presence, URL safety).
+  </p>
+
+  <label for="j-text">{isEditor ? 'JSON (editable)' : 'JSON to validate'}</label>
+  <textarea id="j-text" class="code" rows="16" spellcheck="false" placeholder='{ "format": "rockfm-stations", … }'></textarea>
+
+  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.8rem">
+    <button class="btn" id="j-validate">Validate</button>
+    {isEditor && <button class="btn secondary" id="j-format">Format</button>}
+    {isEditor && <button class="btn secondary" id="j-download-valid">Download validated JSON</button>}
+    {isEditor && <button class="btn secondary" id="j-download-raw" title="For debugging only — clearly unvalidated">Download raw (unvalidated)</button>}
+    <button class="btn secondary" id="j-import">Open file…</button>
+    <button class="btn secondary" id="j-copy">Copy</button>
+    <button class="btn secondary" id="j-clear">Clear</button>
+    <input type="file" id="j-file" accept="application/json,.json" hidden />
+  </div>
+
+  <h3 style="margin-top:1.2rem">Validation report</h3>
+  <ul id="j-issues" style="padding-left:1.2rem"></ul>
+  <p id="j-verdict" role="status" aria-live="polite" style="font-weight:700"></p>
+</section>
+
+<script>
+  import { validateCollectionText } from '../services/StationValidation.js';
+  import { importStationJson, serialize, downloadJson } from '../services/ImportExport.js';
+  import { LIMITS } from '../models/station.js';
+
+  const isEditor = Boolean(document.getElementById('j-format'));
+  const el = {
+    text: document.getElementById('j-text') as HTMLTextAreaElement,
+    issues: document.getElementById('j-issues') as HTMLUListElement,
+    verdict: document.getElementById('j-verdict') as HTMLElement,
+    file: document.getElementById('j-file') as HTMLInputElement,
+  };
+
+  function renderIssues(issues: { severity: string; message: string }[], valid: boolean): void {
+    el.issues.innerHTML = '';
+    for (const issue of issues) {
+      const li = document.createElement('li');
+      li.textContent = issue.message;
+      li.style.color = issue.severity === 'error' ? 'var(--err)' : 'var(--warn)';
+      el.issues.append(li);
+    }
+    if (issues.length === 0 && valid) {
+      const li = document.createElement('li');
+      li.textContent = 'No issues found — schema and semantic rules pass.';
+      li.style.color = 'var(--ok)';
+      el.issues.append(li);
+    }
+    el.verdict.textContent = valid ? '✓ VALID — safe to import into Rock FM' : '✗ INVALID — fix the errors above';
+    el.verdict.style.color = valid ? 'var(--ok)' : 'var(--err)';
+  }
+
+  function runValidation(): boolean {
+    const result = validateCollectionText(el.text.value);
+    renderIssues(result.issues, result.valid);
+    return result.valid;
+  }
+
+  function setVerdictOnly(message: string, kind: 'ok' | 'err'): void {
+    el.verdict.textContent = message;
+    el.verdict.style.color = kind === 'ok' ? 'var(--ok)' : 'var(--err)';
+  }
+
+  el.text.addEventListener('input', () => {
+    // Light live feedback: parse errors immediately, full check on demand.
+    try {
+      JSON.parse(el.text.value);
+      setVerdictOnly('JSON parses — press Validate for the full report.', 'ok');
+    } catch (error) {
+      setVerdictOnly(`Invalid JSON: ${(error as Error).message}`, 'err');
+    }
+  });
+
+  document.getElementById('j-validate')?.addEventListener('click', runValidation);
+  document.getElementById('j-copy')?.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(el.text.value);
+    setVerdictOnly('Copied to the clipboard.', 'ok');
+  });
+  document.getElementById('j-clear')?.addEventListener('click', () => {
+    el.text.value = '';
+    el.issues.innerHTML = '';
+    setVerdictOnly('', 'ok');
+  });
+  document.getElementById('j-import')?.addEventListener('click', () => el.file.click());
+  el.file.addEventListener('change', async () => {
+    const file = el.file.files?.[0];
+    if (!file) return;
+    if (file.size > LIMITS.maxImportBytes) {
+      setVerdictOnly(`File too large (${file.size} bytes).`, 'err');
+      return;
+    }
+    const text = await file.text();
+    // Legacy conversion path (backup / native custom-stations array).
+    const outcome = importStationJson(text);
+    if (outcome.kind === 'collection' || outcome.kind === 'legacy-backup' || outcome.kind === 'native-custom-array') {
+      el.text.value = serialize(outcome.collection);
+      setVerdictOnly(outcome.note ?? 'Converted to the rockfm-stations v1 envelope.', 'ok');
+      runValidation();
+    } else {
+      el.text.value = text;
+      setVerdictOnly(`Loaded raw file — note: ${outcome.message}`, 'err');
+    }
+    el.file.value = '';
+  });
+
+  if (isEditor) {
+    document.getElementById('j-format')?.addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(el.text.value) as unknown;
+        el.text.value = JSON.stringify(parsed, null, 2);
+        setVerdictOnly('Formatted.', 'ok');
+      } catch (error) {
+        setVerdictOnly(`Cannot format invalid JSON: ${(error as Error).message}`, 'err');
+      }
+    });
+    document.getElementById('j-download-valid')?.addEventListener('click', () => {
+      if (!runValidation()) {
+        setVerdictOnly('Refused: the document has validation errors. Use "Download raw" for debugging.', 'err');
+        return;
+      }
+      const name = (() => {
+        try {
+          const doc = JSON.parse(el.text.value) as { name?: string };
+          return doc.name?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'collection';
+        } catch {
+          return 'collection';
+        }
+      })();
+      downloadJson(`rockfm-collection-${name.slice(0, 60)}.json`, el.text.value);
+    });
+    document.getElementById('j-download-raw')?.addEventListener('click', () => {
+      downloadJson('rockfm-UNVALIDATED-debug.json', el.text.value);
+      setVerdictOnly('Downloaded an explicitly UNVALIDATED debugging file.', 'err');
+    });
+  }
+</script>

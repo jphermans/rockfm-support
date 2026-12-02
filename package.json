@@ -1,0 +1,41 @@
+{
+  "name": "rockfm-support",
+  "version": "1.0.0",
+  "description": "Rock FM — Support & Station Hub. Your Radio. Your Stations. Your Sound.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "eslint src scripts tests",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "catalog": "tsx scripts/generate-catalog.ts",
+    "validate:collections": "tsx scripts/validate-collections.ts",
+    "verify:stations": "tsx scripts/verify-stations.ts"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "astro": "^5.1.1",
+    "qrcode-generator": "^2.0.4",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/qrcode-generator": "^0.0.16",
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.1",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

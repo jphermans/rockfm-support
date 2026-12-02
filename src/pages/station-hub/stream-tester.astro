@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import StreamTesterPanel from '../../components/StreamTesterPanel.astro';
+---
+
+<Base title="Stream Tester" description="Optional browser preview of a radio stream URL." crumbs={[['Home', import.meta.env.BASE_URL + '/'], ['Station Hub', import.meta.env.BASE_URL + '/station-hub/']]}>
+  <h1>Stream Tester</h1>
+  <StreamTesterPanel />
+</Base>
