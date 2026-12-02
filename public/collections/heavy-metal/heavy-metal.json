@@ -2,7 +2,7 @@
   "format": "rockfm-stations",
   "schemaVersion": 1,
   "name": "Heavy Metal",
-  "description": "Metal-focused streams from the Rock FM built-in catalog.",
+  "description": "Metal-focused streams from the Rock Radio built-in catalog.",
   "stations": [
     {
       "id": "rametal",

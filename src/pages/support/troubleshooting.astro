@@ -5,7 +5,7 @@ import { getCollection } from 'astro:content';
 const articles = (await getCollection('troubleshooting')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base title="Troubleshooting" description="Rock FM troubleshooting guides." crumbs={[['Home', import.meta.env.BASE_URL + '/'], ['Support', import.meta.env.BASE_URL + '/support/']]}>
+<Base title="Troubleshooting" description="Rock Radio troubleshooting guides." crumbs={[['Home', import.meta.env.BASE_URL + '/'], ['Support', import.meta.env.BASE_URL + '/support/']]}>
   <h1>Troubleshooting</h1>
   <p style="color:var(--text-2)">Each guide lists possible causes, steps, expected results and known limitations — no unverified "guaranteed fixes".</p>
   <div class="grid two">

@@ -2,7 +2,7 @@
   "format": "rockfm-stations",
   "schemaVersion": 1,
   "name": "American Rock",
-  "description": "US rock radio (SomaFM, Radio Paradise, KEXP) from the Rock FM built-in catalog.",
+  "description": "US rock radio (SomaFM, Radio Paradise, KEXP) from the Rock Radio built-in catalog.",
   "stations": [
     {
       "id": "metal",

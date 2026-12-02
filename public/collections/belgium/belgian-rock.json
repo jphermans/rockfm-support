@@ -2,7 +2,7 @@
   "format": "rockfm-stations",
   "schemaVersion": 1,
   "name": "Belgian Rock",
-  "description": "Rock radio stations from Belgium, curated from the Rock FM built-in catalog.",
+  "description": "Rock radio stations from Belgium, curated from the Rock Radio built-in catalog.",
   "stations": [
     {
       "id": "rockfm",

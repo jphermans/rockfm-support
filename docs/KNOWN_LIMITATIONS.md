@@ -5,7 +5,7 @@ Everything we know the site/app does not (yet) do — stated plainly.
 ## Native integration (the big one)
 
 The website produces valid `rockfm-stations` v1 files, and the exact native
-specification exists (`docs/APP_INTEGRATION.md`), but **the Rock FM app does
+specification exists (`docs/APP_INTEGRATION.md`), but **the Rock Radio app does
 not yet implement JSON station import/export or an Online Station Library**.
 No native compatibility is claimed. Today, recreate a station manually in the
 app using the values shown on collection pages.

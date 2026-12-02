@@ -2,7 +2,7 @@
   "format": "rockfm-stations",
   "schemaVersion": 1,
   "name": "German Rock",
-  "description": "Rock Antenne and Radio BOB! stations from Germany, curated from the Rock FM built-in catalog.",
+  "description": "Rock Antenne and Radio BOB! stations from Germany, curated from the Rock Radio built-in catalog.",
   "stations": [
     {
       "id": "ra",

@@ -2,7 +2,7 @@
   "format": "rockfm-stations",
   "schemaVersion": 1,
   "name": "Classic Rock",
-  "description": "Classic rock streams from the Rock FM built-in catalog.",
+  "description": "Classic rock streams from the Rock Radio built-in catalog.",
   "stations": [
     {
       "id": "raclassic",

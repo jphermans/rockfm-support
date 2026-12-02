@@ -164,7 +164,7 @@ export function validateCollectionText(text: string): ValidationResult & { doc?:
             severity: 'error',
             message:
               format === 'rockfm-backup-1' || format === 'rockfm-backup-2'
-                ? `This is a complete Rock FM application backup (${String(format)}), not a station collection. Extract custom stations first (the importer can do this).`
+                ? `This is a complete Rock Radio application backup (${String(format)}), not a station collection. Extract custom stations first (the importer can do this).`
                 : `Unknown format "${String(format)}" — expected "${FORMAT_ID}".`,
           },
         ],

@@ -2,7 +2,7 @@
   "format": "rockfm-stations",
   "schemaVersion": 1,
   "name": "French Rock",
-  "description": "French rock radio from the Rock FM built-in catalog.",
+  "description": "French rock radio from the Rock Radio built-in catalog.",
   "stations": [
     {
       "id": "fiprock",

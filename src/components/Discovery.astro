@@ -10,7 +10,7 @@
   <h2>📡 Radio Discovery</h2>
   <p style="color:var(--text-2)">
     Search the community-maintained <a href="https://www.radio-browser.info" rel="noopener">Radio Browser</a> database.
-    Availability shown here is <strong>externally reported</strong>, not verified Rock FM compatibility.
+    Availability shown here is <strong>externally reported</strong>, not verified Rock Radio compatibility.
     Searching sends your IP address to the Radio Browser servers (see the privacy policy).
   </p>
 
@@ -106,7 +106,7 @@
       const pill = document.createElement('span');
       pill.className = `pill ${result.lastcheckok === 1 ? 'ok' : 'warn'}`;
       pill.textContent = result.lastcheckok === 1 ? 'reported OK' : 'reported broken';
-      pill.title = 'Externally reported by Radio Browser — not verified Rock FM compatibility.';
+      pill.title = 'Externally reported by Radio Browser — not verified Rock Radio compatibility.';
       availability.append(pill);
       const actions = document.createElement('td');
       const add = document.createElement('button');

@@ -1,6 +1,6 @@
 # SOURCE_ANALYSIS.md
 
-Phase 0 analysis of the native Rock FM SwiftUI app (primary reference) and the
+Phase 0 analysis of the native Rock Radio SwiftUI app (primary reference) and the
 Scriptable `RockFM-v2.8.4.js` implementation (secondary), performed 2026-12-02
 against the app repository.
 

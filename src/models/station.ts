@@ -1,5 +1,5 @@
 /**
- * Rock FM shared station model — mirrors the native SwiftUI `Station`
+ * Rock Radio shared station model — mirrors the native SwiftUI `Station`
  * wire model (StationCatalog.WireStation, catalog format rockfm-stations-1)
  * one-to-one. See docs/STATION_FORMAT.md.
  */

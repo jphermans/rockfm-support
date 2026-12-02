@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jphermans.github.io/rockfm-support/schemas/rockfm-catalog-v1.schema.json",
-  "title": "Rock FM Collection Catalog v1",
+  "title": "Rock Radio Collection Catalog v1",
   "description": "Machine-readable index of the public station collections. The native app fetches this to discover downloadable collections; collection paths resolve relative to the catalog URL.",
   "type": "object",
   "required": ["format", "schemaVersion", "generatedAt", "collections"],

@@ -1,11 +1,11 @@
-# Rock FM — Support & Station Hub
+# Rock Radio — Support & Station Hub
 
 **Your Radio. Your Stations. Your Sound.**
 
 The official support website and station hub for the native
-[Rock FM](https://rockfmonline.be) SwiftUI app (iPhone/iPad) — a rock & metal
+[Rock Radio](https://rockfmonline.be) SwiftUI app (iPhone/iPad) — a rock & metal
 radio player with 16 built-in stations, analog VU meters, vinyl mode and Music
-Intelligence, ported from the Scriptable *Rock FM Heavy Metal Edition v2.8.4*
+Intelligence, ported from the Scriptable *Rock Radio Heavy Metal Edition v2.8.4*
 implementation.
 
 This is a **static site on GitHub Pages**: no backend, no database, no accounts.

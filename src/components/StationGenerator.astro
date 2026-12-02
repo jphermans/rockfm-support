@@ -1,6 +1,6 @@
 ---
 /**
- * Station Generator island: create a Rock FM-compatible station without
+ * Station Generator island: create a Rock Radio-compatible station without
  * writing JSON. Client-side only; no network required except logo preview.
  */
 const { editTargetId = null } = Astro.props;
@@ -299,7 +299,7 @@ const { editTargetId = null } = Astro.props;
   });
   fields.download.addEventListener('click', () => {
     downloadJson(stationFilename(toStation(state)), fields.json.value);
-    setStatus('Downloaded — import it in Rock FM: Stations → import.', 'ok');
+    setStatus('Downloaded — import it in Rock Radio: Stations → import.', 'ok');
   });
   fields.add.addEventListener('click', () => {
     const collection = loadDraft() ?? {

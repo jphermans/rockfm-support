@@ -5,7 +5,7 @@ import { getCollection } from 'astro:content';
 const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base title="Documentation" description="Rock FM app documentation." crumbs={[['Home', import.meta.env.BASE_URL + '/']]}>
+<Base title="Documentation" description="Rock Radio app documentation." crumbs={[['Home', import.meta.env.BASE_URL + '/']]}>
   <h1>Documentation</h1>
   <p style="color:var(--text-2)">All pages describe verified app behavior (v1.0.0) unless marked *planned*.</p>
   <div class="grid two">

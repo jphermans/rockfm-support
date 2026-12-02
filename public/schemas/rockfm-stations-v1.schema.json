@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jphermans.github.io/rockfm-support/schemas/rockfm-stations-v1.schema.json",
-  "title": "Rock FM Station Collection v1",
-  "description": "Rock FM shared station exchange format v1. The station object mirrors the native SwiftUI Station wire model (StationCatalog.WireStation, catalog format rockfm-stations-1) one-to-one, so website exports decode with the native JSONDecoder without adapters.",
+  "title": "Rock Radio Station Collection v1",
+  "description": "Rock Radio shared station exchange format v1. The station object mirrors the native SwiftUI Station wire model (StationCatalog.WireStation, catalog format rockfm-stations-1) one-to-one, so website exports decode with the native JSONDecoder without adapters.",
   "type": "object",
   "required": ["format", "schemaVersion", "stations"],
   "additionalProperties": true,

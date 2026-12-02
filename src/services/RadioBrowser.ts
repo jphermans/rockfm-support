@@ -107,7 +107,7 @@ export async function searchStations(query: DiscoveryQuery, signal?: AbortSignal
   return { kind: 'error', message: `${reason} Manual station configuration remains fully available.`, serversTried };
 }
 
-/** Map a Radio Browser result to the shared Rock FM station model. */
+/** Map a Radio Browser result to the shared Rock Radio station model. */
 export function toRockFmStation(result: DiscoveryStation): Omit<Station, 'accentHex'> & { accentHex?: string } {
   return {
     id: `rb-${result.stationuuid.slice(0, 12)}`,

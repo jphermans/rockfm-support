@@ -10,11 +10,11 @@ interface Props {
   crumbs?: [string, string][];
 }
 const { title, description, locale = 'en', crumbs = [] } = Astro.props;
-const siteName = 'Rock FM — Support & Station Hub';
+const siteName = 'Rock Radio — Support & Station Hub';
 const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
 const desc =
   description ??
-  'Official support site and station hub for the Rock FM app. Your Radio. Your Stations. Your Sound.';
+  'Official support site and station hub for the Rock Radio app. Your Radio. Your Stations. Your Sound.';
 ---
 
 <!doctype html>
@@ -36,7 +36,7 @@ const desc =
     <header class="site-header">
       <div class="inner">
         <a class="brand" href={import.meta.env.BASE_URL + '/'}>
-          <span class="bolt">⚡</span><span>Rock FM</span>
+          <span class="bolt">⚡</span><span>Rock Radio</span>
         </a>
         <nav class="main-nav" aria-label="Main navigation">
           <a href={import.meta.env.BASE_URL + '/'}>{t(locale, 'nav_home')}</a>
@@ -86,7 +86,7 @@ const desc =
     <footer class="site-footer">
       <div class="container">
         <div class="vu" role="img" aria-label="Decorative VU meter"></div>
-        <p>Rock FM — Support &amp; Station Hub · {t(locale, 'vu_disclaimer')}</p>
+        <p>Rock Radio — Support &amp; Station Hub · {t(locale, 'vu_disclaimer')}</p>
         <p>
           Hosted on GitHub Pages ·
           <a href="https://github.com/jphermans/rockfm-support" rel="noopener">Repository</a> ·

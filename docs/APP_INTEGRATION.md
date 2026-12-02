@@ -1,6 +1,6 @@
 # APP_INTEGRATION.md
 
-Specification for the native Rock FM (SwiftUI) side of the station exchange.
+Specification for the native Rock Radio (SwiftUI) side of the station exchange.
 **Status: specified, not yet implemented in the app** — nothing in this
 document is claimed as shipped. The website side IS live and produces
 conformant files.

@@ -1,6 +1,6 @@
 # CHANGELOG.md
 
-All notable changes to the Rock FM support website.
+All notable changes to the Rock Radio support website.
 
 ## 1.0.0 — 2026-12-02
 
