@@ -20,7 +20,8 @@ with the same identifier — the app keeps them separate.
 ## Sharing custom stations
 
 *Today*, the way to move custom stations between devices is a full app backup
-(Settings → Backup & Restore). *Planned*: the shared rockfm-stations JSON exchange
-format on this website — see the [Station Hub](/station-hub/) and the
-[integration spec in the repository docs](https://github.com/jphermans/rockfm-support/blob/main/docs/APP_INTEGRATION.md).
-The website's generator and collection builder already produce valid files for that format.
+(Settings → Backup & Restore). The shared rockfm-stations JSON exchange is
+live too: Settings → Station Collections imports and exports it, and the
+[Station Hub](/station-hub/) on this website builds and validates the same
+format (see the
+[integration spec in the repository docs](https://github.com/jphermans/rockfm-support/blob/main/docs/APP_INTEGRATION.md)).

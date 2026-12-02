@@ -2,13 +2,14 @@
 
 Everything we know the site/app does not (yet) do — stated plainly.
 
-## Native integration (the big one)
+## Native integration
 
-The website produces valid `rockfm-stations` v1 files, and the exact native
-specification exists (`docs/APP_INTEGRATION.md`), but **the Rock Radio app does
-not yet implement JSON station import/export or an Online Station Library**.
-No native compatibility is claimed. Today, recreate a station manually in the
-app using the values shown on collection pages.
+The app implements `rockfm-stations` v1 **file import, URL import and custom
+station export** (Settings → Station Collections), with an import preview and
+conflict handling that never touches built-in stations. Cross-project
+compatibility is backed by tests in the app that decode this repository's
+fixtures (`fixtures/valid/…`). The **Online Station Library** (browsing this
+site's collection catalog inside the app) is still planned.
 
 ## Stream verification
 

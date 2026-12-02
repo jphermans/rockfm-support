@@ -35,5 +35,7 @@ Build stations in the [Station Generator](/station-hub/generator/), validate the
 [JSON Validator](/station-hub/json-validator/), and see the repository's
 `docs/STATION_FORMAT.md` for the complete field reference.
 
-**Status:** the website is ready; **native import/export is planned** — the exact Swift
-side specification is in `docs/APP_INTEGRATION.md` of this repository.
+**Status:** implemented in the app — Settings → Station Collections imports
+this format (file or https URL) and exports custom stations with it; the
+website validator above checks the same rules. The Swift side decodes these
+files without adapters (see `docs/APP_INTEGRATION.md`).
