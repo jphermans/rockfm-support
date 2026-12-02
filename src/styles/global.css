@@ -21,56 +21,64 @@
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
+/* Palettes are deliberately distinct per theme — they mirror the app's theme
+   identities (Heavy Metal amp, walnut Vintage, violet Neon, slate Modern,
+   cream Classic Hi-Fi). A switch must be visible at a glance. */
 [data-theme='vintage'] {
-  --bg: #1a120b;
-  --panel: #2e241a;
-  --panel-2: #241b12;
+  /* Warm walnut + cream, like the app's vintage-radio face. */
+  --bg: #241505;
+  --panel: #3a2a15;
+  --panel-2: #2e2110;
   --accent: #d02b24;
   --gold: #ddb54d;
   --text: #f0e6d2;
   --text-2: #b3a184;
-  --border: #4a3a28;
+  --border: #5c4629;
   --link: #e8c46a;
   --ok: #8fbf7f;
 }
 
 [data-theme='neon'] {
-  --bg: #070312;
-  --panel: #140b28;
-  --panel-2: #0f0820;
+  --bg: #0a0518;
+  --panel: #1a0d38;
+  --panel-2: #12082a;
   --accent: #ff2fb3;
   --gold: #4dd8ff;
   --text: #f3e8ff;
   --text-2: #a18fc9;
-  --border: #33245c;
+  --border: #3d2a70;
   --link: #4dd8ff;
   --ok: #56f0b1;
 }
 
 [data-theme='modern'] {
-  --bg: #0d1117;
-  --panel: #161b22;
-  --panel-2: #10151c;
+  /* Cool slate with a clear blue accent — the "GitHub dark" cousin. */
+  --bg: #101722;
+  --panel: #1b2534;
+  --panel-2: #151d2a;
   --accent: #388aff;
   --gold: #d7b45a;
   --text: #e6edf3;
   --text-2: #9aa5b1;
-  --border: #2d333b;
+  --border: #32405a;
   --link: #6ea7ff;
   --ok: #57c778;
 }
 
 [data-theme='classic-hifi'] {
-  --bg: #111111;
-  --panel: #2a2a26;
-  --panel-2: #222220;
-  --accent: #e8c46a;
-  --gold: #c9a448;
-  --text: #f2f0e6;
-  --text-2: #b1ac96;
-  --border: #43413a;
-  --link: #e8c46a;
-  --ok: #7fbf7f;
+  /* Cream chassis with amber instruments — the one light theme, unmistakably
+     different from the four dark ones. */
+  --bg: #e9e4d4;
+  --panel: #f6f2e6;
+  --panel-2: #efe9d9;
+  --accent: #8f4f1c;
+  --gold: #8a6a20;
+  --text: #2e2418;
+  --text-2: #6a5a48;
+  --border: #c6bba0;
+  --link: #8a5a1d;
+  --ok: #3f7d3f;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }

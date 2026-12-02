@@ -94,7 +94,7 @@ const downloadUrl = new URL(import.meta.env.BASE_URL + '/collections/' + entry.p
         const qr = qrcode(0, 'M');
         qr.addData(url);
         qr.make();
-        const canvas = document.getElementById('c-qr-canvas');
+        const canvas = document.querySelector<HTMLCanvasElement>('#c-qr-canvas');
         const context = canvas?.getContext('2d');
         if (!canvas || !context) return;
         const count = qr.getModuleCount();
