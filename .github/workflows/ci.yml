@@ -36,9 +36,10 @@ jobs:
 
       - name: Catalog is up to date
         run: |
-          cp public/collections/index.json /tmp/catalog-before.json
+          jq 'del(.generatedAt)' public/collections/index.json > /tmp/catalog-before.json
           npm run catalog
-          diff /tmp/catalog-before.json public/collections/index.json || {
+          jq 'del(.generatedAt)' public/collections/index.json > /tmp/catalog-after.json
+          diff /tmp/catalog-before.json /tmp/catalog-after.json || {
             echo "::error::public/collections/index.json is stale — run 'npm run catalog' and commit the result."
             exit 1
           }
@@ -58,3 +59,4 @@ jobs:
           test -f dist/collections/index.json
           grep -q '/rockfm-support/' dist/index.html
           echo "Static output OK."
+
