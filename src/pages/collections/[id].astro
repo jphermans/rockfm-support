@@ -31,7 +31,7 @@ const downloadUrl = new URL(import.meta.env.BASE_URL + '/collections/' + entry.p
   <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin:1rem 0">
     <a class="btn gold" href={downloadUrl} download>Download JSON</a>
     <button class="btn secondary" id="c-copy-url">Copy link</button>
-    <button class="btn secondary" id="c-qr">Show QR code</button>
+    <button class="btn secondary" id="c-qr" data-url={downloadUrl}>Show QR code</button>
   </div>
   <div id="c-qr-box" hidden style="margin:0.5rem 0">
     <canvas id="c-qr-canvas" width="220" height="220" style="background:#fff;border-radius:8px;padding:8px" aria-label="QR code linking to this collection"></canvas>
@@ -60,38 +60,60 @@ const downloadUrl = new URL(import.meta.env.BASE_URL + '/collections/' + entry.p
     continuously verified — use the Stream Tester or the app itself to check a station.
   </p>
 
-  <script is:inline define:vars={{ downloadUrl }}>
-    document.getElementById('c-copy-url')?.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(downloadUrl);
+  <script>
+    // Processed module script: Vite bundles 'qrcode-generator' so the bare
+    // specifier resolves (an is:inline dynamic import fails silently in the
+    // browser — that was the original QR bug).
+    import qrcode from 'qrcode-generator';
+
+    const qrButton = document.getElementById('c-qr');
+    const copyButton = document.getElementById('c-copy-url');
+    const box = document.getElementById('c-qr-box');
+    const url = qrButton?.dataset.url ?? '';
+
+    copyButton?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        const original = copyButton.textContent;
+        copyButton.textContent = 'Copied!';
+        window.setTimeout(() => {
+          copyButton.textContent = original;
+        }, 2000);
+      } catch {
+        copyButton.textContent = 'Copy failed';
+      }
     });
-    document.getElementById('c-qr')?.addEventListener('click', async () => {
-      const box = document.getElementById('c-qr-box');
+
+    qrButton?.addEventListener('click', () => {
       if (!box) return;
       if (!box.hidden) {
         box.hidden = true;
         return;
       }
-      const qrcode = (await import('qrcode-generator')).default;
-      const qr = qrcode(0, 'M');
-      qr.addData(downloadUrl);
-      qr.make();
-      const canvas = document.getElementById('c-qr-canvas');
-      const context = canvas?.getContext('2d');
-      if (!canvas || !context) return;
-      const count = qr.getModuleCount();
-      const scale = Math.floor(204 / count);
-      const offset = (220 - scale * count) / 2;
-      context.fillStyle = '#fff';
-      context.fillRect(0, 0, 220, 220);
-      context.fillStyle = '#111';
-      for (let row = 0; row < count; row++) {
-        for (let column = 0; column < count; column++) {
-          if (qr.isDark(row, column)) {
-            context.fillRect(offset + column * scale, offset + row * scale, scale, scale);
+      try {
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        const canvas = document.getElementById('c-qr-canvas');
+        const context = canvas?.getContext('2d');
+        if (!canvas || !context) return;
+        const count = qr.getModuleCount();
+        const scale = Math.floor(204 / count);
+        const offset = (220 - scale * count) / 2;
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, 220, 220);
+        context.fillStyle = '#111';
+        for (let row = 0; row < count; row++) {
+          for (let column = 0; column < count; column++) {
+            if (qr.isDark(row, column)) {
+              context.fillRect(offset + column * scale, offset + row * scale, scale, scale);
+            }
           }
         }
+        box.hidden = false;
+      } catch {
+        qrButton.textContent = 'QR failed';
       }
-      box.hidden = false;
     });
   </script>
 </Base>
