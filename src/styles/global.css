@@ -2,15 +2,22 @@
    Vintage amplifier identity matching the native app (RadioPalette).
    Five themes via data-theme attribute on <html>; Heavy Metal is default. */
 
+/* Palettes mirror the app's Theme tokens one-to-one (ThemeEngine.swift):
+   --bg is the chassis, --panel/--panel-2 the face plates, --accent the theme
+   accent, --gold the hardware, --text the cream readout on the chassis and
+   --panel-ink the ink ON the face plates (dark on cream plates like the app).
+   Heavy Metal = blackened steel, Vintage = walnut + cream bakelite,
+   Neon = violet + cyan, Modern = slate, Classic Hi-Fi = warm aluminum. */
 :root, [data-theme='heavy-metal'] {
-  --bg: #090909;
-  --panel: #252525;
-  --panel-2: #1d1d1d;
+  --bg: #141414;
+  --panel: #2a2a2a;
+  --panel-2: #222222;
   --accent: #ff4545;
   --gold: #ddb54d;
-  --text: #eeeeee;
-  --text-2: #aaaaaa;
-  --border: #3a3a3a;
+  --text: #f0f0f0;
+  --text-2: #a0a0a0;
+  --panel-ink: #ededed;
+  --border: #454545;
   --vu: #b17a35;
   --link: #ff6b6b;
   --ok: #6ecf8f;
@@ -21,64 +28,64 @@
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
-/* Palettes are deliberately distinct per theme — they mirror the app's theme
-   identities (Heavy Metal amp, walnut Vintage, violet Neon, slate Modern,
-   cream Classic Hi-Fi). A switch must be visible at a glance. */
 [data-theme='vintage'] {
-  /* Warm walnut + cream, like the app's vintage-radio face. */
-  --bg: #241505;
-  --panel: #3a2a15;
-  --panel-2: #2e2110;
-  --accent: #d02b24;
+  /* Walnut chassis with cream bakelite face plates, like the app. */
+  --bg: #3a2817;
+  --panel: #ede2c6;
+  --panel-2: #e2d3ae;
+  --accent: #e8ad36;
   --gold: #ddb54d;
   --text: #f0e6d2;
   --text-2: #b3a184;
-  --border: #5c4629;
+  --panel-ink: #2e2418;
+  --border: #4a3a28;
   --link: #e8c46a;
   --ok: #8fbf7f;
 }
 
 [data-theme='neon'] {
-  --bg: #0a0518;
-  --panel: #1a0d38;
-  --panel-2: #12082a;
-  --accent: #ff2fb3;
+  --bg: #0b0614;
+  --panel: #191033;
+  --panel-2: #140c28;
+  --accent: #40e6d0;
   --gold: #4dd8ff;
-  --text: #f3e8ff;
+  --text: #eaf6ff;
   --text-2: #a18fc9;
-  --border: #3d2a70;
+  --panel-ink: #f3e8ff;
+  --border: #3a2a66;
   --link: #4dd8ff;
   --ok: #56f0b1;
 }
 
 [data-theme='modern'] {
   /* Cool slate with a clear blue accent — the "GitHub dark" cousin. */
-  --bg: #101722;
-  --panel: #1b2534;
-  --panel-2: #151d2a;
-  --accent: #388aff;
+  --bg: #0f141d;
+  --panel: #1b2532;
+  --panel-2: #161e2a;
+  --accent: #7daeff;
   --gold: #d7b45a;
-  --text: #e6edf3;
+  --text: #edf2f7;
   --text-2: #9aa5b1;
-  --border: #32405a;
+  --panel-ink: #e6edf3;
+  --border: #33415a;
   --link: #6ea7ff;
   --ok: #57c778;
 }
 
 [data-theme='classic-hifi'] {
-  /* Cream chassis with amber instruments — the one light theme, unmistakably
-     different from the four dark ones. */
-  --bg: #e9e4d4;
-  --panel: #f6f2e6;
-  --panel-2: #efe9d9;
-  --accent: #8f4f1c;
-  --gold: #8a6a20;
-  --text: #2e2418;
-  --text-2: #6a5a48;
-  --border: #c6bba0;
-  --link: #8a5a1d;
+  /* Warm aluminum chassis with cream instrument plates (mirrors the app's
+     Classic Hi-Fi, which is a dark radio with cream faces). */
+  --bg: #26221a;
+  --panel: #e6dfcc;
+  --panel-2: #d9d0b8;
+  --accent: #e4c78a;
+  --gold: #e4c78a;
+  --text: #f0ebdc;
+  --text-2: #b1ac96;
+  --panel-ink: #2a251c;
+  --border: #40382c;
+  --link: #e4c78a;
   --ok: #3f7d3f;
-  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -95,10 +102,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Brushed-metal panel with gold pinstripe, echoing the app face plates. */
+/* Brushed-metal panel with gold pinstripe, echoing the app face plates.
+   Text on a panel uses --panel-ink: dark ink on cream plates (Vintage,
+   Classic Hi-Fi), light readout on dark plates — exactly like the app. */
 .panel {
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--panel) 92%, white 8%), var(--panel-2));
+  color: var(--panel-ink);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 25%, transparent), 0 6px 18px rgb(0 0 0 / 0.45);
@@ -164,7 +174,7 @@ nav.main-nav a[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--gold); }
 .header-tools { display: flex; gap: 0.4rem; align-items: center; }
 .header-tools select {
   background: var(--panel-2);
-  color: var(--text);
+  color: var(--panel-ink);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.3rem 0.4rem;
@@ -187,7 +197,7 @@ nav.main-nav a[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--gold); }
 .btn:hover { filter: brightness(1.1); }
 .btn.secondary {
   background: linear-gradient(180deg, var(--panel), var(--panel-2));
-  color: var(--text);
+  color: var(--panel-ink);
   border-color: var(--border);
 }
 .btn.gold {
@@ -201,7 +211,7 @@ label { display: block; font-size: 0.85rem; color: var(--text-2); margin: 0.6rem
 input, select, textarea {
   width: 100%;
   background: var(--panel-2);
-  color: var(--text);
+  color: var(--panel-ink);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.5rem 0.6rem;
@@ -252,8 +262,8 @@ table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 th { color: var(--gold); font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.05em; }
 
-code { font-family: var(--font-mono); font-size: 0.85em; background: var(--panel-2); padding: 0.1em 0.35em; border-radius: 4px; }
-pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem; overflow-x: auto; }
+code { font-family: var(--font-mono); font-size: 0.85em; background: var(--panel-2); color: var(--panel-ink); padding: 0.1em 0.35em; border-radius: 4px; }
+pre { background: var(--panel-2); color: var(--panel-ink); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem; overflow-x: auto; }
 pre code { background: none; padding: 0; }
 
 .hero {

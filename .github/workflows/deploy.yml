@@ -1,7 +1,11 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
+  # Deploy ONLY after CI completed successfully on main — a failed
+  # type-check or test must never reach the published site.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -10,13 +14,15 @@ permissions:
   pages: write
   id-token: write
 
-# Deploy only after CI passes; one deployment at a time.
+# One deployment at a time.
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
   deploy:
+    # Manual dispatch still deploys; workflow_run requires CI success.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
